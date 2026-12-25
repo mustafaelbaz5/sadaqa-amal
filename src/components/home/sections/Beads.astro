@@ -88,6 +88,7 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
 
 <script>
   import { angleOf, COUNT, FIRST_GAP, pointAt } from './beads';
+  import { reducedMotion } from '@/lib/motion';
   import { onceAtMiddle } from './scene';
 
   const DRAG_STEP = 26;
@@ -148,7 +149,7 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
       const from = angleOf(moved, before);
       const to = angleOf(moved, this.#gap);
       this.#place(moved, to);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (reducedMotion()) return;
 
       this.#animate(moved, [from, (from + to) / 2, to], to, 320, 0);
       for (let k = 1; k <= 4; k++) {
