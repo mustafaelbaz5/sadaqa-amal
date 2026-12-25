@@ -3,9 +3,11 @@ import { nav } from '@/lib/nav';
 
 interface Props {
   tone?: 'night' | 'ivory';
+  /** شفاف فوق مشهد الصفحة. */
+  overlay?: boolean;
 }
 
-const { tone = 'night' } = Astro.props;
+const { tone = 'night', overlay = false } = Astro.props;
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1');
 const current = (href: string) => {
   if (path === href) return 'page';
@@ -13,7 +15,7 @@ const current = (href: string) => {
 };
 ---
 
-<site-header class:list={['site-header', tone]}>
+<site-header class:list={['site-header', tone, { overlay }]}>
   <header class="page-container bar">
     <a href="/" class="brand">
       <span class="brand-title">صدقة جارية</span>
@@ -64,6 +66,16 @@ const current = (href: string) => {
     --line: rgb(7 26 48 / 0.14);
     --panel: #fdf7ec;
     --focus-color: var(--color-bronze);
+  }
+
+  /* فوق المشهد. بلا JS تبقى القائمة مفتوحة، فيبقى الشريط في مكانه */
+  :global(html.js) .site-header.overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    border-bottom: 0;
+  }
+  :global(html.js) .site-header.overlay:has(nav[data-open]) {
+    background: var(--color-night);
   }
 
   .bar {

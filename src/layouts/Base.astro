@@ -11,6 +11,8 @@ interface Props {
   /** الصفحة تعرض آيات: يُحمَّل خط المصحف مبكرًا. */
   quran?: boolean;
   tone?: 'night' | 'ivory';
+  /** شريط التنقل شفاف فوق أول سكشن. */
+  overlayHeader?: boolean;
 }
 
 const {
@@ -18,6 +20,7 @@ const {
   description = 'صدقة جارية على روح الدكتورة أمل: قرآن وأذكار وأدعية. شاركنا الدعاء لها.',
   quran = false,
   tone = 'night',
+  overlayHeader = false,
 } = Astro.props;
 ---
 
@@ -49,7 +52,7 @@ const {
   </head>
   <body class:list={['flex min-h-dvh flex-col', tone === 'night' ? 'bg-night text-ivory' : 'surface-ivory']}>
     <a href="#main" class="skip-link">انتقل إلى المحتوى</a>
-    <Header tone={tone} />
+    <Header tone={tone} overlay={overlayHeader} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
