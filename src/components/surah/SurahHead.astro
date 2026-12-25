@@ -1,0 +1,89 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<div class="head">
+  <div class="niche">
+    <svg class="arch" viewBox="0 0 320 96" aria-hidden="true" focusable="false">
+      <path d="M0 95H64V68C64 36 110 32 138 20C150 15 157 9 160 2C163 9 170 15 182 20C210 32 256 36 256 68V95H320" />
+      <path class="inner" d="M72 95V69C72 43 114 39 141 27C151 22 157 18 160 13C163 18 169 22 179 27C206 39 248 43 248 69V95" />
+    </svg>
+    <h1 class="name font-quran">{name}</h1>
+  </div>
+  <div class="size" role="group" aria-label="حجم الخط">
+    <button type="button" class="step" data-size-step="-2" aria-label="تصغير">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+    </button>
+    <span class="size-label" aria-hidden="true">حجم الخط</span>
+    <button type="button" class="step" data-size-step="2" aria-label="تكبير">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 20px 0.5rem;
+    text-align: center;
+  }
+  .niche {
+    position: relative;
+    width: min(20rem, 100%);
+  }
+  .arch {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.25;
+  }
+  .inner {
+    opacity: 0.35;
+  }
+  /* الاسم داخل العقد، فوق قاعدته */
+  .name {
+    position: absolute;
+    inset: auto 0 0;
+    font-size: 2rem;
+    line-height: 1.9;
+    white-space: nowrap;
+  }
+  .size {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-bronze);
+    font-size: 0.875rem;
+  }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .step:hover:not(:disabled) {
+    background: rgb(122 83 22 / 0.1);
+  }
+  .step:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+  .step svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+</style>
