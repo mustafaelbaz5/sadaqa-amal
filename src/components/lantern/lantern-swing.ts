@@ -1,14 +1,12 @@
 // بندول مخمّد للفانوس المعلّق. يُستخدم مع ./HangingLantern.astro.
-// لا يُدار غلاف حول الفانوس (يعزل hard-light عن الخلفية)، بل كل طبقة على حدة حول نقطة التعليق.
+// يدير غلافًا واحدًا ([data-sway]) يضم السلسلة والفانوس وضوءه حول نقطة التعليق.
 
 import { reducedMotion } from '@/lib/motion';
 
 const MAX = 16; // أقصى ميل بالدرجات
 const STEP = 1 / 120;
-const STIFFNESS = 12; // السلسلة: دورة نحو 1.8 ثانية
+const STIFFNESS = 12; // دورة نحو 1.8 ثانية
 const DAMPING = 1.4;
-const LAG_STIFFNESS = 90; // الفانوس يلحق السلسلة متأخرًا قليلًا
-const LAG_DAMPING = 9;
 const PUSH = 24; // درجة/ثانية لكل nudge(1)
 const DRAG_SLOP = 8;
 
@@ -16,22 +14,17 @@ const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit,
 
 export class LanternSwing extends HTMLElement {
   #listeners = new AbortController();
-  #parts: HTMLElement[] = [];
   #frame = 0;
   #last = 0;
   #pending = 0;
   #angle = 0;
   #speed = 0;
-  #bodyAngle = 0;
-  #bodySpeed = 0;
-  #arm = 0;
   #drag: { id: number; x: number; y: number; angle: number; reach: number; at: number; moved: boolean } | null = null;
   #dragged = false;
 
   connectedCallback(): void {
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
-    this.#parts = Array.from(this.querySelectorAll<HTMLElement>('svg, .glows, [data-flare], [data-chain]'));
     const grip = this.querySelector<HTMLElement>('[data-grip]')!;
 
     grip.addEventListener('pointerdown', (event) => this.#grab(event, grip), { signal });
@@ -111,9 +104,6 @@ export class LanternSwing extends HTMLElement {
 
   #run(): void {
     if (this.#frame) return;
-    // طول الذراع من نقطة التعليق إلى حلقة الفانوس
-    const chain = this.querySelector<HTMLElement>('[data-chain]')!;
-    this.#arm = chain.offsetHeight - parseFloat(getComputedStyle(chain).transformOrigin.split(' ')[1]);
     this.#last = performance.now();
     this.#pending = 0;
     this.dataset.swinging = '';
@@ -128,9 +118,7 @@ export class LanternSwing extends HTMLElement {
     const still =
       !this.#drag?.moved &&
       Math.abs(this.#angle) < 0.05 &&
-      Math.abs(this.#bodyAngle) < 0.05 &&
-      Math.abs(this.#speed) < 0.2 &&
-      Math.abs(this.#bodySpeed) < 0.2;
+      Math.abs(this.#speed) < 0.2;
     if (still) {
       this.#rest();
       return;
@@ -140,31 +128,29 @@ export class LanternSwing extends HTMLElement {
   };
 
   #advance(): void {
-    if (!this.#drag?.moved) {
-      this.#speed -= (STIFFNESS * this.#angle + DAMPING * this.#speed) * STEP;
-      this.#angle += this.#speed * STEP;
-      if (Math.abs(this.#angle) > MAX) {
-        this.#angle = clamp(this.#angle, MAX);
-        this.#speed = 0;
-      }
+    if (this.#drag?.moved) return;
+    this.#speed -= (STIFFNESS * this.#angle + DAMPING * this.#speed) * STEP;
+    this.#angle += this.#speed * STEP;
+    if (Math.abs(this.#angle) > MAX) {
+      this.#angle = clamp(this.#angle, MAX);
+      this.#speed = 0;
     }
-    this.#bodySpeed += (LAG_STIFFNESS * (this.#angle - this.#bodyAngle) - LAG_DAMPING * this.#bodySpeed) * STEP;
-    this.#bodyAngle = clamp(this.#bodyAngle + this.#bodySpeed * STEP, MAX);
   }
 
   #draw(): void {
-    const chain = `rotate(${this.#angle.toFixed(3)}deg)`;
-    const arm = Math.max(this.#arm, 0).toFixed(1);
-    const body = `${chain} translateY(${arm}px) rotate(${(this.#bodyAngle - this.#angle).toFixed(3)}deg) translateY(-${arm}px)`;
-    for (const part of this.#parts) part.style.transform = part.hasAttribute('data-chain') ? chain : body;
+    this.#turn(`rotate(${this.#angle.toFixed(3)}deg)`);
   }
 
   #rest(): void {
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
-    this.#angle = this.#speed = this.#bodyAngle = this.#bodySpeed = 0;
-    for (const part of this.#parts) part.style.transform = '';
+    this.#angle = this.#speed = 0;
+    this.#turn('');
     delete this.dataset.swinging;
+  }
+
+  #turn(transform: string): void {
+    this.querySelector<HTMLElement>('[data-sway]')!.style.transform = transform;
   }
 }
 

@@ -1,6 +1,7 @@
 ---
 // فانوس معلّق يتأرجح باللمس. زخرفي بالكامل: لا معلومة تعتمد عليه ولا يأخذ focus.
-// الأب يقص ما فوق نقطة التعليق وجانبي الشاشة بـ overflow: clip (لا يعزل ضوء الفانوس).
+// الأب يقص ما فوق نقطة التعليق وجانبي الشاشة بـ overflow: clip.
+// [data-sway] هو الغلاف الوحيد الذي يدوّره السحب؛ منطقة السحب خارجه فلا تهرب من تحت الإصبع.
 import Lantern from './Lantern.astro';
 
 interface Props {
@@ -17,8 +18,10 @@ const height = typeof size === 'number' ? `${size}px` : size;
 ---
 
 <lantern-swing class:list={['hanging', className]} style={`--hang-h: ${height}; --hang-chain: ${chain}`} aria-hidden="true">
-  <span class="chain" data-chain></span>
-  <Lantern size={height} opening={opening} />
+  <span class="sway" data-sway>
+    <span class="chain" data-chain></span>
+    <Lantern size={height} opening={opening} />
+  </span>
   <span class="grip" data-grip></span>
 </lantern-swing>
 
@@ -33,6 +36,13 @@ const height = typeof size === 'number' ? `${size}px` : size;
   .hanging :global(.lantern) {
     display: block;
   }
+  /* يدور حول نقطة التعليق */
+  .sway {
+    display: block;
+    position: relative;
+    height: 100%;
+    transform-origin: 50% calc(var(--hang-chain) * -1);
+  }
 
   /* حلقات الفانوس نفسها (كل 22 وحدة) */
   .chain {
@@ -41,19 +51,8 @@ const height = typeof size === 'number' ? `${size}px` : size;
     left: calc(50% - var(--hang-h) * 0.024);
     width: calc(var(--hang-h) * 0.048);
     height: max(0px, var(--hang-chain) + var(--hang-h) * 0.018);
-    transform-origin: 50% calc(100% - var(--hang-h) * 0.018 - var(--hang-chain));
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke-linecap='round'%3E%3Cellipse cx='10' cy='10' rx='5' ry='8.5' stroke='%23b98c3f' stroke-width='2.8'/%3E%3Cpath d='M6.500 5Q4 10 6.500 15' stroke='%23fff0c6'/%3E%3Cpath d='M10 0V5M10 16V22' stroke='%238f6524' stroke-width='3.6' stroke-linecap='butt'/%3E%3C/svg%3E")
       center bottom / 100% auto repeat-y;
-  }
-
-  /* كل الطبقات تدور حول نقطة التعليق */
-  .hanging :global(svg),
-  .hanging :global(.glows) {
-    transform-origin: 50% calc(var(--hang-chain) * -1);
-  }
-  /* طبقة الومضة تبدأ عند 26% من ارتفاع الفانوس */
-  .hanging :global([data-flare]) {
-    transform-origin: 50% calc(var(--hang-chain) * -1 - var(--hang-h) * 0.26);
   }
 
   /* منطقة السحب ثابتة: لو دارت لهربت من تحت الإصبع بين الضغط والرفع. السحب الرأسي يبقى تمريرًا للصفحة */
