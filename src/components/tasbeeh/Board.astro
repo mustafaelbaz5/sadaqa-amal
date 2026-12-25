@@ -1,13 +1,17 @@
 ---
-import Lantern from '@/components/Lantern.astro';
+import HangingLantern from '@/components/HangingLantern.astro';
 import { tasbeeh } from '@/lib/content';
 import Sheets from './Sheets.astro';
+
+// زوايا الحبات على القوس من اليمين إلى اليسار، وبينها فراغ تعبره الحبة
+const beads = [-80, -74, -68, -62, -56, 56, 62, 68, 74, 80];
 ---
 
 <tasbeeh-board class="board">
   <div class="stage">
     <div class="hang">
-      <Lantern size="var(--lamp-size)" />
+      {/* نقطة التعليق على خط الرأس: أعلى الرسم (40 من 416) فوقه ويقصه .board */}
+      <HangingLantern size="var(--lamp-size)" chain="calc(var(--lamp-size) * -40 / 416)" />
     </div>
 
     <button type="button" class="dhikr" data-open="dhikr" aria-haspopup="dialog">
@@ -22,6 +26,13 @@ import Sheets from './Sheets.astro';
       <span class="cue" aria-hidden="true">
         <span class="cue-start">سبّح</span>
         <span class="cue-done">تم</span>
+      </span>
+      {/* خيط حبات: تمر حبة مع كل تسبيحة. ليس مقياس تقدم */}
+      <span class="beads" aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" focusable="false">
+          <path d="M-99.8 7A100 100 0 0 0-78.8 61.6M78.8 61.6A100 100 0 0 0 99.8 7" />
+        </svg>
+        {beads.map((angle) => <span class="bead" data-bead={angle} style={`transform: rotate(${angle}deg) translateY(var(--bead-r))`} />)}
       </span>
     </div>
 
@@ -43,6 +54,8 @@ import Sheets from './Sheets.astro';
 
 <style>
   .board {
+    /* يقص ما فوق خط الرأس وجانبي الشاشة أثناء التأرجح. clip لا يعزل ضوء الفانوس */
+    overflow: clip;
     /* --header-h يقيسه board.ts من موضع اللوحة؛ القيمة هنا للّحظة السابقة له فقط */
     --lamp-size: clamp(9rem, (100svh - 27rem) * 1.1, 32rem);
     display: flex;
@@ -63,14 +76,11 @@ import Sheets from './Sheets.astro';
     padding-inline: 20px;
   }
 
-  /* السلسلة تبدأ من خط الرأس: يُقص أعلى الرسم (40 من 416) وتُرفع الحلقة خارج الشاشة */
+  /* السلسلة تبدأ من خط الرأس: أعلى الرسم (40 من 416) يُرفع فوقه */
   .hang {
     margin-top: calc(var(--lamp-size) * -40 / 416);
     line-height: 0;
     pointer-events: none;
-  }
-  .hang :global(svg) {
-    clip-path: inset(9.6% -20% -10% -20%);
   }
 
   /* ما تبقى من ارتفاع يتوزع حول الذكر والرقم */
@@ -136,6 +146,7 @@ import Sheets from './Sheets.astro';
 
   /* فوق طبقة الضوء حتى لا تصبغ الرقم */
   .readout {
+    --count-size: clamp(4.5rem, 15svh, 8rem);
     position: relative;
     z-index: 1;
     display: grid;
@@ -146,7 +157,7 @@ import Sheets from './Sheets.astro';
     -webkit-user-select: none;
   }
   .count {
-    font-size: clamp(4.5rem, 15svh, 8rem);
+    font-size: var(--count-size);
     font-weight: 300;
     font-variant-numeric: tabular-nums;
     line-height: 1.05;
@@ -181,6 +192,35 @@ import Sheets from './Sheets.astro';
     opacity: 1;
   }
 
+  /* قوس حول الرقم: نقطة صفرية في مركزه، خلف النص ولا يأخذ مساحة */
+  .beads {
+    --bead-r: 9.5rem;
+    position: absolute;
+    top: calc(var(--count-size) * 0.525);
+    left: 50%;
+    z-index: -1;
+  }
+  .beads svg {
+    position: absolute;
+    top: calc(var(--bead-r) * -1);
+    left: calc(var(--bead-r) * -1);
+    width: calc(var(--bead-r) * 2);
+    max-width: none;
+    height: calc(var(--bead-r) * 2);
+    fill: none;
+    stroke: rgb(227 184 108 / 0.35);
+    stroke-width: 0.75px;
+  }
+  .bead {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0c6, #c2913d 45%, #5c3a0c);
+  }
+
   .tools {
     position: relative;
     z-index: 1;
@@ -208,6 +248,12 @@ import Sheets from './Sheets.astro';
     opacity: 0.45;
     cursor: default;
   }
+  /* على الشاشة العريضة: الرقم أصغر فالقوس أضيق */
+  @media (min-width: 64rem) {
+    .beads {
+      --bead-r: 8rem;
+    }
+  }
   /* على الشاشة العريضة: فانوس أكبر وضوء بعرض الشاشة، و«سبّح» بجوار «من» لا تحتها */
   @media (min-width: 64rem) {
     .board {
@@ -217,8 +263,8 @@ import Sheets from './Sheets.astro';
     .dhikr {
       min-height: 3.75rem;
     }
-    .count {
-      font-size: clamp(4.5rem, 13svh, 8rem);
+    .readout {
+      --count-size: clamp(4.5rem, 13svh, 8rem);
     }
     .cue {
       position: absolute;

@@ -1,5 +1,6 @@
 // <tasbeeh-board>: العد، والأدوات، ونوافذ الاختيار.
 import '@/lib/lamp-light';
+import '@/lib/lantern-swing';
 import { write } from '@/lib/storage';
 import { cleanDhikr, decrement, increment, isComplete, restore, withDhikr, withTarget, type Tasbeeh } from './state';
 
@@ -21,7 +22,12 @@ function saveVibrate(on: boolean): void {
   }
 }
 
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onArc = (angle: number) => `rotate(${angle}deg) translateY(var(--bead-r))`;
+
 class TasbeehBoard extends HTMLElement {
+  #side = 1;
+  #sliding?: Animation;
   #listeners = new AbortController();
   #state!: Tasbeeh;
   #vibrate = false;
@@ -38,6 +44,8 @@ class TasbeehBoard extends HTMLElement {
 
     const tap = this.#find('tap');
     tap.addEventListener('click', () => this.#count(), { signal });
+    // الضغط فوق الفانوس تسبيحة أيضًا (السحب لا يصل هنا)، والفانوس دفع نفسه
+    this.querySelector('lantern-swing')!.addEventListener('click', () => this.#count(false), { signal });
     // الضغط المطوّل على Enter أو Space لا يعد
     tap.addEventListener(
       'keydown',
@@ -47,7 +55,15 @@ class TasbeehBoard extends HTMLElement {
       { signal },
     );
 
-    this.#find('undo').addEventListener('click', () => this.#update(decrement(this.#state)), { signal });
+    this.#find('undo').addEventListener(
+      'click',
+      () => {
+        const changed = this.#state.count > 0;
+        this.#update(decrement(this.#state));
+        if (changed) this.#slide(-1);
+      },
+      { signal },
+    );
     this.#wireDialogs(signal);
     this.#wireChoices(signal);
     this.#wireVibrate(signal);
@@ -167,16 +183,52 @@ class TasbeehBoard extends HTMLElement {
     this.querySelectorAll('dialog[open]').forEach((dialog) => (dialog as HTMLDialogElement).close());
   }
 
-  #count(): void {
+  #count(push = true): void {
     this.#update(increment(this.#state));
+    this.#slide(1);
+    this.#passBead();
+    this.#side = -this.#side;
     const lamp = this.querySelector('lamp-light')!;
+    const swing = this.querySelector('lantern-swing')!;
     if (!isComplete(this.#state)) {
       lamp.pulse();
+      if (push) swing.nudge(0.4 * this.#side);
       return;
     }
+    swing.nudge(1.6 * this.#side);
     lamp.bloom();
     this.#find('announce').textContent = 'تم';
     if (this.#vibrate) navigator.vibrate?.(200);
+  }
+
+  /** انزلاق الرقم بعد أن تغير. الجديد يلغي السابق فلا تتراكم الحركات. */
+  #slide(from: 1 | -1): void {
+    this.#sliding?.cancel();
+    if (reducedMotion()) return;
+    this.#sliding = this.#find('count').animate(
+      [
+        { transform: `translateY(${from * 0.22}em)`, opacity: 0.3 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 140, easing: 'ease-out' },
+    );
+  }
+
+  /** كل حبة تأخذ مكان التي قبلها، فتعبر واحدة الفراغ. */
+  #passBead(): void {
+    if (reducedMotion()) return;
+    const beads = Array.from(this.querySelectorAll<HTMLElement>('[data-bead]'));
+    const angles = beads.map((bead) => Number(bead.dataset.bead));
+    beads.forEach((bead, i) => {
+      bead.getAnimations().forEach((animation) => animation.cancel());
+      bead.animate(
+        [
+          { transform: onArc(angles[i - 1] ?? angles[0] - 6), opacity: i ? 1 : 0 },
+          { transform: onArc(angles[i]), opacity: 1 },
+        ],
+        { duration: 220, easing: 'ease-in-out' },
+      );
+    });
   }
 
   #update(next: Tasbeeh): void {
