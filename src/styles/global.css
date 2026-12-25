@@ -84,6 +84,18 @@ html.js:not(.quran-font-ready) .font-quran {
   visibility: hidden;
 }
 
+/* الحركة الدائمة تتوقف خارج الشاشة وبطلب الزائر (src/lib/ambient.ts) */
+[data-ambient]:not([data-visible]),
+[data-ambient]:not([data-visible]) *,
+html[data-still] [data-ambient],
+html[data-still] [data-ambient] * {
+  &,
+  &::before,
+  &::after {
+    animation-play-state: paused !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
