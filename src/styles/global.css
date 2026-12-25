@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@fontsource/aref-ruqaa/arabic-700.css";
+@import "@fontsource-variable/readex-pro/wght.css";
+@import "@fontsource/scheherazade-new/arabic-400.css";
+
+@theme {
+  --color-night: #071a30;
+  --color-night-raised: #10294a;
+  --color-lamp: #e3b86c;
+  --color-ivory: #f6ebda;
+  --color-bronze: #7a5316;
+  --color-mist: #a9b6c8;
+
+  --font-display: "Aref Ruqaa", serif;
+  --font-ui: "Readex Pro Variable", sans-serif;
+  --font-dua: "Scheherazade New", serif;
+  /* خط المجمع وحده: لا تضف خطًا بديلًا */
+  --font-quran: "UthmanicHafs1Ver18";
+}
+
+/* يُحمَّل من خادم Quran Foundation ولا يُستضاف عندنا (docs/04) */
+@font-face {
+  font-family: "UthmanicHafs1Ver18";
+  src: url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");
+  font-display: block;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-ui);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lamp);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
