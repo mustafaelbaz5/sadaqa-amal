@@ -6,7 +6,7 @@ Target: تصميم الرئيسية وصفحة سورة والمسبحة، مو�
 References: cook/refs/R01 (`R01-home-mockup.jpeg`)، وR02 إلى R04 روابط في docs/09. نفس الجودة والاتجاه، بأسلوب خاص، لا نسخ مطابق.
 Bar: composition 9/10، light 9/10، color 9/10، typography 9/10، motion 9/10.
 Calibration offset: none yet.
-Rules: docs/09 وCLAUDE.md. الصورة المعتمدة قص فقط. النصوص الشرعية من content/.
+Rules: docs/09 وCLAUDE.md. الصورة كاملة بلا قص ولا إطار، وبلا أي تعديل على الدكتورة. النصوص الشرعية من content/.
 Reference wins over defaults: العاجي والذهبي من R01، فلا ينطبق عليهما منع beige.
 Extra bans: 01/02/03، eyebrow labels، particles، بطاقات متطابقة، نصوص عن مقدار الثواب.
 Time: cap 1.5h لكل شاشة. Started: not yet.

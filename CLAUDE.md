@@ -10,7 +10,7 @@
 - لا Backend ولا قاعدة بيانات ولا حسابات ولا Admin ولا عدادات مشتركة.
 - لا تكتب ولا تعدّل أي آية أو حديث أو دعاء من ذاكرتك. النصوص من `content/` فقط.
 - لا نبذة ولا تاريخ ميلاد أو وفاة، ولا أي معلومة شخصية مخترعة.
-- لا تعدّل ملامح صور الدكتورة. الصورة المعتمدة `assets/photos/dr-amal-portrait.png` فقط.
+- لا تعدّل ملامح صور الدكتورة. المستخدم في الموقع `assets/photos/dr-amal-person.png` و`haram-plate.webp` فقط (docs/09).
 - النص القرآني من `content/quran-hafs.json` وبخط المجمع فقط (docs/04).
 - شغّل `node scripts/check-content.mjs` بعد أي عمل يمس `content/`.
 - الـUI/UX حسب `docs/09-design.md` و`cook/BRIEF.md`، باستخدام skills: frontend-design وcook.
