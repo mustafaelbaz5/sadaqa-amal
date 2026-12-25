@@ -2,9 +2,13 @@
 import Action from '@/components/Action.astro';
 import HangingLantern from '@/components/lantern/HangingLantern.astro';
 import Scene from './hero/Scene.astro';
+
+const TITLE = 'صدقة جارية';
+// ذرات ضوء تصعد من الفانوس: [الموضع الأفقي %، الرأسي %، الانحراف px، المدة s]
+const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i % 3) * 9, dx: ((i % 5) - 2) * 9, beat: 6 + (i % 4), from: -1.1 * i }));
 ---
 
-<home-hero class="hero">
+<home-hero class="hero" data-ambient>
   <script is:inline>
     // الافتتاحية مرة في الجلسة، وتُحدَّد قبل أول رسم. تخزين مقفول = المشهد النهائي فورًا
     (function (hero) {
@@ -18,14 +22,21 @@ import Scene from './hero/Scene.astro';
   </script>
 
   <Scene>
-    <div class="lamp" data-lamp>
+    <div class="lamp">
       <HangingLantern size="var(--lamp-h)" chain="var(--chain)" opening />
+      {MOTES.map(({ x, y, dx, beat, from }) => (
+        <span class="mote" style={`left:${x}%;top:${y}%;--dx:${dx}px;--beat:${beat}s;--from:${from.toFixed(1)}s`} aria-hidden="true" />
+      ))}
     </div>
     <span class="spark" data-spark aria-hidden="true"></span>
   </Scene>
 
   <div class="words">
-    <h1 class="type-title">صدقة جارية</h1>
+    <h1 class="type-title">
+      {TITLE}
+      {/* لمعة تعبر العنوان: نافذة تنزاح ونصها ينزاح عكسها، فيبقى النص ثابتًا */}
+      <span class="shine" aria-hidden="true"><span data-text={TITLE}></span></span>
+    </h1>
     <p class="under">على روح الدكتورة <span class="name">أمل العوضي الديب،</span> <span class="mercy">رحمها الله</span></p>
     <div class="cta">
       <Action href="/quran/67" variant="primary">ابدأ القراءة</Action>
@@ -35,16 +46,23 @@ import Scene from './hero/Scene.astro';
 </home-hero>
 
 <style>
-  /* --frame: ارتفاع الصورة الأصلية (1109×1419). على الموبايل بعرض الشاشة كاملًا */
+  /* --frame: ارتفاع الصورة الأصلية (1109×1419). على الموبايل بعرض الشاشة كاملًا.
+     --top: تنزل الصورة على الشاشات الطويلة حتى لا يبقى فراغ أسفل الأزرار.
+     --words-h: ارتفاع العنوان والأزرار، فتبقى كلها في أول شاشة. */
   .hero {
-    --frame: min(calc(100vw * 1419 / 1109), 74svh);
-    --lamp-h: min(12rem, 48vw);
-    --lamp-top: 5rem;
-    --chain: calc(var(--lamp-top) - 4rem);
-    display: block;
+    --frame: min(100vw * 1419 / 1109, 100svh - 4.5rem);
+    --words-h: 15.5rem;
+    --top: clamp(4.5rem, 100svh - var(--frame) - 9.5rem, 10.5rem);
+    --lamp-h: min(12rem, 48vw, 30svh);
+    --lamp-top: calc(5.25rem + (var(--top) - 4.5rem) * 0.6);
+    --pivot: 3.75rem; /* تحت اسم الموقع في الرأس */
+    --chain: calc(var(--lamp-top) - var(--pivot));
+    display: flex;
+    flex-direction: column;
     position: relative;
     isolation: isolate;
     overflow: clip;
+    min-height: max(100svh, var(--top) + var(--frame));
     background: var(--color-night);
   }
 
@@ -53,10 +71,21 @@ import Scene from './hero/Scene.astro';
     top: var(--lamp-top);
     right: 1.125rem;
     --glow-spread: 90%;
+    transform-origin: 50% calc(var(--chain) * -1);
   }
-  /* عمق: نحرك أجزاء الفانوس نفسها، فتغليفه يعزل ضوءه عن الخلفية */
-  .lamp :global(:is(svg, .glows, [data-flare], .chain)) {
-    translate: var(--shift-x, 0) var(--shift-y, 0);
+  /* السلسلة تخرج من الليل تحت الرأس */
+  .lamp :global(.chain) {
+    mask-image: linear-gradient(transparent, #000 1.75rem);
+  }
+
+  .mote {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    background: #ffd88a;
   }
 
   .spark {
@@ -74,7 +103,8 @@ import Scene from './hero/Scene.astro';
 
   .words {
     position: relative;
-    padding: calc(var(--frame) * 0.66) 20px 1.5rem;
+    margin-top: min(var(--top) + var(--frame) * 0.79, 100svh - var(--words-h));
+    padding: 0 20px 1.5rem;
     pointer-events: none;
   }
   .words > * {
@@ -82,12 +112,39 @@ import Scene from './hero/Scene.astro';
   }
 
   h1 {
+    position: relative;
     width: fit-content;
-    margin-bottom: 0.85rem;
-    font-size: max(var(--text-title), 3.5rem);
+    margin-bottom: 0.6rem;
+    white-space: nowrap;
+    font-size: max(var(--text-title), 3.75rem);
     line-height: 1.3;
     color: var(--color-lamp);
     text-shadow: 0 2px 1.5rem rgb(3 12 28 / 0.9);
+  }
+  /* النافذة 30% من العنوان، ونصها بعرض العنوان كله */
+  .shine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30%;
+    height: 100%;
+    overflow: hidden;
+    direction: ltr;
+    pointer-events: none;
+    text-shadow: none;
+    color: #fff5d6;
+    transform: translateX(-100%);
+    mask-image: linear-gradient(100deg, transparent 10%, #000 50%, transparent 90%);
+  }
+  .shine span {
+    display: block;
+    width: calc(100% / 0.3);
+    direction: rtl;
+    text-align: right;
+    transform: translateX(30%);
+  }
+  .shine span::before {
+    content: attr(data-text);
   }
   .under {
     max-width: 24rem;
@@ -134,15 +191,41 @@ import Scene from './hero/Scene.astro';
     }
   }
 
-  @media (min-width: 48rem) and (min-aspect-ratio: 1/1) {
+  /* شاشة قصيرة: عنوان وأزرار أضيق */
+  @media (max-height: 42rem) {
+    .hero {
+      --words-h: 12.75rem;
+      --lamp-h: min(10rem, 44vw);
+    }
+    h1 {
+      margin-bottom: 0.25rem;
+      font-size: 3rem;
+    }
+    .under {
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .words {
+      padding-bottom: 1rem;
+    }
+    .cta {
+      margin-top: 0.75rem;
+    }
+  }
+
+  /* جنبًا إلى جنب: الشاشة العريضة، والموبايل بالعرض */
+  @media (min-width: 48rem) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 32rem) {
     .hero {
       --frame: max(100svh, 38rem);
+      --top: 0rem;
       --words-w: min(27rem, 38vw);
       --words-end: max(20px, (100% - 70rem) / 2 + 20px);
       --lamp-h: min(42svh, 24vw, 30rem);
       --lamp-top: calc(var(--frame) * 0.2);
-      --chain: calc(var(--lamp-top) + 1.5rem); /* يبقى متصلًا بالحافة مع إزاحة العمق */
+      --chain: calc(var(--lamp-top) + 1.5rem);
+      display: block;
       height: var(--frame);
+      min-height: 0;
     }
     .lamp {
       --glow-spread: 120%;
@@ -152,11 +235,15 @@ import Scene from './hero/Scene.astro';
         100% - var(--words-end) - var(--words-w) - var(--lamp-h) * 0.48
       );
     }
+    .lamp :global(.chain) {
+      mask-image: none;
+    }
     .words {
       position: absolute;
       right: var(--words-end);
       bottom: 13%;
       width: var(--words-w);
+      margin: 0;
       padding: 0;
     }
     h1 {
@@ -166,42 +253,143 @@ import Scene from './hero/Scene.astro';
       font-size: 1.25rem;
     }
   }
-
-  /* ---- الافتتاحية (2.2s): أضواء الحرم موجةً من اليسار، ثم الفانوس، ثم العنوان بقلم من اليمين ---- */
-  .hero[data-intro='play'] :global(.wave) {
-    animation: hero-wave 1.3s 0.15s cubic-bezier(0.45, 0, 0.4, 1) both;
-  }
-  .hero[data-intro='play'] :global(.light) {
-    animation: hero-catch 0.8s calc(0.2s + var(--at) * 11ms) ease-out both;
-  }
-  .hero[data-intro='play'] h1 {
-    mask: linear-gradient(to right, rgb(0 0 0 / 0.25) 40%, #000 60%) 0 0 / 250% 100% no-repeat;
-    animation: hero-write 0.9s 1.3s cubic-bezier(0.3, 0, 0.3, 1) both;
-  }
-  @keyframes hero-wave {
-    from {
-      opacity: 1;
-      transform: translateX(-28%);
+  @media (orientation: landscape) and (max-height: 32rem) {
+    .hero {
+      --frame: 100svh;
+      --words-w: min(22rem, 46vw);
+      --lamp-h: 52svh;
     }
-    99% {
+    .words {
+      bottom: 1rem;
+    }
+    h1 {
+      font-size: 3rem;
+    }
+    .under {
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .cta {
+      margin-top: 0.75rem;
+    }
+  }
+
+  /* ---- الحركة الدائمة: transform وopacity فقط. يوقفها data-ambient خارج الشاشة وبزر الزائر ---- */
+  .lamp {
+    animation: hero-sway 7s ease-in-out infinite alternate;
+  }
+  .lamp :global([data-breath]) {
+    animation: hero-breathe 4.5s ease-in-out infinite alternate;
+  }
+  .lamp :global([data-flicker]) {
+    animation: hero-flicker 2.3s ease-in-out infinite;
+  }
+  .mote {
+    animation: hero-rise var(--beat) var(--from) linear infinite;
+  }
+  .hero :global(.light::before) {
+    animation: hero-twinkle var(--beat) var(--from) ease-in-out infinite alternate;
+  }
+  .hero :global(.sweep span) {
+    animation: hero-sweep 16s linear infinite;
+  }
+  .shine {
+    animation: hero-shine 7s linear infinite;
+  }
+  .shine span {
+    animation: hero-shine-text 7s linear infinite;
+  }
+
+  /* الافتتاحية: اللمبات تومض موجةً من اليسار (أقل من 1.6s)، والفانوس يضاء من motion.ts. المحتوى ظاهر من أول رسم */
+  .hero[data-intro='play'] :global(.light) {
+    animation: hero-catch 0.6s calc(var(--at) * 12ms) ease-out;
+  }
+
+  @keyframes hero-sway {
+    from {
+      transform: rotate(-2.4deg);
+    }
+    to {
+      transform: rotate(2.4deg);
+    }
+  }
+  @keyframes hero-breathe {
+    from {
+      opacity: 0.7;
+      transform: scale(0.94);
+    }
+    to {
       opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+  @keyframes hero-flicker {
+    20% {
+      transform: scale(0.93, 1.09) rotate(-3deg);
+      opacity: 0.85;
+    }
+    45% {
+      transform: scale(1.06, 0.95) rotate(2deg);
+    }
+    70% {
+      transform: scale(0.97, 1.05) rotate(-1deg);
+      opacity: 0.92;
+    }
+  }
+  @keyframes hero-rise {
+    15% {
+      opacity: 0.85;
+    }
+    70% {
+      opacity: 0.45;
     }
     to {
       opacity: 0;
-      transform: translateX(72%);
+      transform: translate(var(--dx), calc(var(--lamp-h) * -0.95)) scale(0.4);
+    }
+  }
+  @keyframes hero-twinkle {
+    from {
+      opacity: 0.1;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 0.85;
+      transform: scale(1.15);
     }
   }
   @keyframes hero-catch {
-    30% {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
+    40% {
+      transform: scale(2.2);
     }
   }
-  @keyframes hero-write {
+  @keyframes hero-sweep {
+    from {
+      opacity: 1;
+      transform: translateX(-60%);
+    }
     to {
-      mask-position: 100% 0;
+      opacity: 1;
+      transform: translateX(240%);
+    }
+  }
+  /* 0.3 = عرض النافذة: انزياحها بنسبة عرضها، وانزياح النص بنسبة عرض العنوان */
+  @keyframes hero-shine {
+    from {
+      transform: translateX(-100%);
+    }
+    35%,
+    to {
+      transform: translateX(333.333%);
+    }
+  }
+  @keyframes hero-shine-text {
+    from {
+      transform: translateX(30%);
+    }
+    35%,
+    to {
+      transform: translateX(-100%);
     }
   }
 </style>

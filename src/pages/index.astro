@@ -9,10 +9,20 @@ import Base from '@/layouts/Base.astro';
 
 <Base quran overlayHeader>
   <Hero />
-  <Ayah />
-  <div class="surface-ivory">
-    <Dua />
-    <Dedication />
-    <Sections />
+  {/* ما تحت أول شاشة لا يُخطَّط عند التحميل: تخطيط نصوصه العربية كان أطول مهمة على الموبايل */}
+  <div class="below">
+    <Ayah />
+    <div class="surface-ivory">
+      <Dua />
+      <Dedication />
+      <Sections />
+    </div>
   </div>
 </Base>
+
+<style>
+  .below {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3000px;
+  }
+</style>

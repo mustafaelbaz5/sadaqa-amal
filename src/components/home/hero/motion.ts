@@ -1,11 +1,11 @@
-// حركة الـhero: توقيت الفانوس في الافتتاحية، عمق الطبقات مع المؤشر والتمرير، وضوء «ادعُ لها».
-// كل شيء يتوقف عند السكون. تتحرك transform وopacity فقط.
+// حركة الـhero التي تحتاج JS: إضاءة الفانوس في الافتتاحية، عمق خفيف مع المؤشر، وضوء «ادعُ لها».
+// الحركة الدائمة كلها CSS في Hero.astro. حلقة rAF تتوقف عند السكون.
 import '@/components/lantern/lamp-light';
 import '@/components/lantern/lantern-swing';
 import { reducedMotion } from '@/lib/motion';
 
-const LAMP_AT = 800;
-const INTRO_END = 2400;
+const LAMP_AT = 100;
+const INTRO_END = 1600;
 const SCROLL_AFTER = 750; // يُرى الضوء وهو يصعد قبل أن يبدأ التمرير
 const PARALLAX = '(min-width: 48rem) and (min-aspect-ratio: 1/1) and (hover: hover) and (pointer: fine)';
 
@@ -24,10 +24,8 @@ class HomeHero extends HTMLElement {
     this.#light();
     this.querySelector('[data-pray]')?.addEventListener('click', (event) => this.#pray(event as MouseEvent), { signal });
     if (reducedMotion()) return;
-    addEventListener('scroll', () => this.#run(), { signal, passive: true });
     this.addEventListener('pointermove', (event) => this.#follow(event), { signal });
     this.addEventListener('pointerleave', () => this.#rest(), { signal });
-    this.#run();
   }
 
   disconnectedCallback(): void {
@@ -96,24 +94,23 @@ class HomeHero extends HTMLElement {
     if (!settled) this.#run();
   };
 
+  /** تكبير الخلفية بقدر الإزاحة فقط حتى لا تنكشف حافة، وصفر في السكون. */
   #draw(): void {
     const { x, y } = this.#now; // من -0.5 إلى 0.5
+    const plate = this.querySelector<HTMLElement>('[data-plate]')!;
+    const person = this.querySelector<HTMLElement>('[data-person]')!;
+    if (!x && !y) {
+      plate.style.transform = person.style.transform = '';
+      return;
+    }
+    const width = this.offsetWidth;
     const height = this.offsetHeight;
-    const scrolled = Math.min(Math.max(scrollY, 0), height);
     const plateX = -x * 28; // ±14px
     const plateY = -y * 16;
-    // تكبير بقدر الإزاحة فقط حتى لا تنكشف حافة، وصفر في السكون
-    const cover = Math.max((2 * Math.abs(plateX)) / this.offsetWidth, (2 * Math.abs(plateY)) / height);
-    const scale = 1 + cover + (scrolled / height) * 0.04;
-    const plate = this.querySelector<HTMLElement>('[data-plate]')!;
-    plate.style.transformOrigin = `${this.offsetWidth / 2}px ${height / 2}px`;
-    plate.style.transform =
-      x || y || scrolled ? `translate3d(${plateX}px, ${plateY + scrolled * 0.22}px, 0) scale(${scale})` : '';
-    this.querySelector<HTMLElement>('[data-person]')!.style.transform =
-      x || y ? `translate3d(${-x * 10}px, ${-y * 6}px, 0)` : '';
-    const lamp = this.querySelector<HTMLElement>('[data-lamp]')!;
-    lamp.style.setProperty('--shift-x', `${(x * 18).toFixed(2)}px`);
-    lamp.style.setProperty('--shift-y', `${(y * 8 + scrolled * 0.08).toFixed(2)}px`);
+    const scale = 1 + Math.max((2 * Math.abs(plateX)) / width, (2 * Math.abs(plateY)) / height);
+    plate.style.transformOrigin = `${width / 2}px ${height / 2}px`;
+    plate.style.transform = `translate3d(${plateX}px, ${plateY}px, 0) scale(${scale})`;
+    person.style.transform = `translate3d(${-x * 10}px, ${-y * 6}px, 0)`;
   }
 
   #pray(event: MouseEvent): void {
