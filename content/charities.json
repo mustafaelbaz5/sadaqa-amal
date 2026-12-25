@@ -1,50 +1,58 @@
 [
  {
   "name": "بيت الزكاة والصدقات",
-  "url": "https://baitzakat.org.eg/donationChannels/",
-  "checked": "ظهر كموقع رسمي في البحث 2026-12-25",
+  "url": "https://baitzakat.org.eg/ar/donationChannels",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  },
  {
   "name": "مستشفى 57357",
   "url": "https://www.57357.org",
-  "checked": "ظهر كموقع رسمي في البحث 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "يرفض الفحص الآلي؛ يُفتح يدويًا قبل النشر",
   "official_verified": false
  },
  {
   "name": "مؤسسة مجدي يعقوب لأمراض القلب",
   "url": "https://magdiyacoub.org",
-  "checked": "فتح الموقع 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  },
  {
   "name": "بنك الطعام المصري",
   "url": "https://www.efb.eg/ar",
-  "checked": "فتح الموقع 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  },
  {
   "name": "جمعية الأورمان",
   "url": "https://www.dar-alorman.com",
-  "checked": "فتح الموقع 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  },
  {
   "name": "جمعية رسالة",
   "url": "https://www.resala.org",
-  "checked": "فتح الموقع 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  },
  {
   "name": "مؤسسة بهية",
   "url": "https://baheya.org/ar",
-  "checked": "فتح الموقع 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  },
  {
   "name": "مؤسسة أهل مصر",
   "url": "https://ahl-masr.ngo",
-  "checked": "فتح الموقع 2026-12-25",
+  "checked": "2026-12-25",
+  "opens": "فتح بنجاح",
   "official_verified": false
  }
 ]
