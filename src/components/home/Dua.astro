@@ -12,6 +12,7 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
       <path class="fill" d="M0 10V9C22 9 40 6 50 0C60 6 78 9 100 9V10Z" />
       <path class="edge" d="M0 9C22 9 40 6 50 0C60 6 78 9 100 9" />
     </svg>
+    <span class="warm-clip" aria-hidden="true"><span class="warm" data-warm></span></span>
     <span class="glow" aria-hidden="true"></span>
     <span class="glow arrival" data-arrival aria-hidden="true"></span>
 
@@ -22,13 +23,27 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
 
       <div class="actions">
         <Action tone="ivory" aria-expanded="false" aria-controls="dua-original" data-toggle>النص الأصلي</Action>
-        <Action tone="ivory" data-copy>نسخ</Action>
-        <Action tone="ivory" data-share>مشاركة</Action>
+        <Action tone="ivory" data-copy>
+          <span class="label">نسخ</span>
+          <span class="done">
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 12.5l5 5L20 6.5" /></svg>
+            تم النسخ
+          </span>
+        </Action>
+        <Action tone="ivory" data-share>
+          <span class="label">مشاركة</span>
+          <span class="done">
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 12.5l5 5L20 6.5" /></svg>
+            تم النسخ
+          </span>
+        </Action>
       </div>
       <p class="sr-only" aria-live="polite" data-status></p>
 
       <div id="dua-original" class="original">
-        <p class="type-dua">{original.text}</p>
+        <div class="clip">
+          <p class="type-dua">{original.text}</p>
+        </div>
       </div>
     </div>
   </section>
@@ -80,6 +95,30 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
     background: radial-gradient(closest-side, rgb(232 176 84 / 0.7), rgb(227 184 108 / 0.3) 55%, transparent);
   }
 
+  .warm-clip {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    /* بلا حافة حادة عند التقاء القسم بالعقد */
+    -webkit-mask-image: linear-gradient(transparent, #000 7rem);
+    mask-image: linear-gradient(transparent, #000 7rem);
+  }
+  .warm {
+    position: absolute;
+    top: -18rem;
+    left: -18rem;
+    width: 36rem;
+    height: 36rem;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.42), rgb(227 184 108 / 0.14) 55%, transparent);
+    opacity: 0;
+    transition: opacity 600ms;
+  }
+  .warm[data-on] {
+    opacity: 1;
+  }
+
   .column {
     max-width: 44rem;
   }
@@ -105,39 +144,96 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.625rem;
+    gap: 0.5rem;
     margin-top: 1.25rem;
   }
   .actions :global(.action) {
     min-height: 46px;
     min-width: 5rem;
-    padding-inline: 0.875rem;
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
     border: 1px solid rgb(122 83 22 / 0.55);
     border-radius: 4px;
     text-decoration: none;
     font-weight: 600;
     transition: background-color 150ms;
   }
+  /* الحالتان في خانة واحدة: عرض الزر هو الأوسع ولا يتغير */
+  .actions .label,
+  .done {
+    grid-area: 1 / 1;
+  }
+  .done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+  .actions :global([data-copy]),
+  .actions :global([data-share]) {
+    display: inline-grid;
+    place-items: center;
+  }
+  .check {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .check path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 320ms ease-out;
+  }
+  .actions :global([data-done]) .label {
+    visibility: hidden;
+  }
+  .actions :global([data-done]) .done {
+    visibility: visible;
+  }
+  .actions :global([data-done]) .check path {
+    stroke-dashoffset: 0;
+  }
   .actions :global(.action:hover),
   .actions :global(.action[aria-expanded='true']) {
     background: rgb(122 83 22 / 0.1);
+    text-decoration: none;
   }
   :global(html:not(.js)) .actions {
     display: none;
   }
 
+  /* استثناء متفق عليه: تمدد الارتفاع بـgrid-template-rows */
   .original {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  .clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .clip p {
     margin-top: 1.5rem;
     padding-inline-start: 1.25rem;
     border-inline-start: 2px solid var(--color-lamp);
   }
-  :global(html.js) .original:not([data-open]) {
-    display: none;
+  :global(html.js) .original {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 260ms ease, visibility 260ms;
+  }
+  :global(html.js) .original[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
   }
 </style>
 
 <script>
-  import { copyText, shareText, type CopyResult } from '@/lib/share';
+  import { copyText, shareText, type CopyResult, type ShareResult } from '@/lib/share';
 
   class HomeDua extends HTMLElement {
     #listeners = new AbortController();
@@ -154,21 +250,10 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
 
       toggle.addEventListener(
         'click',
-        () => {
-          const open = panel.toggleAttribute('data-open');
-          toggle.setAttribute('aria-expanded', String(open));
-          if (!open || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          panel.animate(
-            [
-              { opacity: 0, transform: 'translateY(-0.75rem)' },
-              { opacity: 1, transform: 'none' },
-            ],
-            { duration: 220, easing: 'ease-out' },
-          );
-        },
+        () => toggle.setAttribute('aria-expanded', String(panel.toggleAttribute('data-open'))),
         { signal },
       );
-      copy.addEventListener('click', async () => this.#confirm(copy, 'نسخ', await copyText(text)), { signal });
+      copy.addEventListener('click', async () => this.#confirm(copy, await copyText(text)), { signal });
       share.addEventListener(
         'click',
         async () => {
@@ -178,10 +263,11 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
             url: `${location.origin}/`,
           });
           // بلا مشاركة نظام ينسخ النص والرابط
-          if (result === 'copied') this.#confirm(share, 'مشاركة', result);
+          this.#confirm(share, result);
         },
         { signal },
       );
+      this.#followPointer(signal);
     }
 
     disconnectedCallback(): void {
@@ -189,17 +275,72 @@ const original = duasDeceased.original.find((item) => item.id === dua.of)!;
       clearTimeout(this.#timer);
     }
 
-    #confirm(button: HTMLButtonElement, label: string, result: CopyResult): void {
+    #confirm(button: HTMLButtonElement, result: CopyResult | ShareResult): void {
       if (result !== 'copied') return;
       const status = this.querySelector('[data-status]')!;
       clearTimeout(this.#timer);
-      this.querySelector('[data-copy]')!.textContent = 'نسخ';
-      this.querySelector('[data-share]')!.textContent = 'مشاركة';
-      button.textContent = status.textContent = 'تم النسخ';
+      this.#reset();
+      button.dataset.done = '';
+      status.textContent = 'تم النسخ';
       this.#timer = window.setTimeout(() => {
-        button.textContent = label;
+        this.#reset();
         status.textContent = '';
       }, 2000);
+    }
+
+    #reset(): void {
+      this.querySelectorAll('[data-done]').forEach((button) => button.removeAttribute('data-done'));
+    }
+
+    /** ضوء دافئ يلحق بالمؤشر على الديسكتوب. تتوقف الحلقة حين يصل أو يخرج القسم من الشاشة. */
+    #followPointer(signal: AbortSignal): void {
+      if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+      const section = this.querySelector<HTMLElement>('.dua')!;
+      const light = this.querySelector<HTMLElement>('[data-warm]')!;
+      let x = 0;
+      let y = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let frame = 0;
+      let visible = true;
+
+      const stop = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      };
+      const step = () => {
+        x += (targetX - x) * 0.08;
+        y += (targetY - y) * 0.08;
+        light.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        frame = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.5 ? requestAnimationFrame(step) : 0;
+      };
+
+      section.addEventListener(
+        'pointermove',
+        (event) => {
+          const box = section.getBoundingClientRect();
+          targetX = event.clientX - box.left;
+          targetY = event.clientY - box.top;
+          if (!light.hasAttribute('data-on')) {
+            x = targetX;
+            y = targetY;
+            light.setAttribute('data-on', '');
+          }
+          if (!frame && visible) frame = requestAnimationFrame(step);
+        },
+        { signal },
+      );
+      section.addEventListener('pointerleave', () => light.removeAttribute('data-on'), { signal });
+
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = !!entry?.isIntersecting;
+        if (!visible) stop();
+      });
+      observer.observe(section);
+      signal.addEventListener('abort', () => {
+        stop();
+        observer.disconnect();
+      });
     }
   }
 
