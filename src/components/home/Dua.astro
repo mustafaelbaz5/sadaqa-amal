@@ -1,0 +1,207 @@
+---
+import Action from '@/components/Action.astro';
+import { duasDeceased } from '@/lib/content';
+
+const dua = duasDeceased.feminine.find((item) => item.id === duasDeceased.primary)!;
+const original = duasDeceased.original.find((item) => item.id === dua.of)!;
+---
+
+<home-dua>
+  <section id="dua" class="dua" tabindex="-1" aria-labelledby="dua-title">
+    <svg class="crown" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="fill" d="M0 10V9C22 9 40 6 50 0C60 6 78 9 100 9V10Z" />
+      <path class="edge" d="M0 9C22 9 40 6 50 0C60 6 78 9 100 9" />
+    </svg>
+    <span class="glow" aria-hidden="true"></span>
+    <span class="glow arrival" data-arrival aria-hidden="true"></span>
+
+    <div class="page-container column">
+      <h2 id="dua-title">لا تنسوها من دعائكم</h2>
+      <p class="type-dua text" data-dua>{dua.text}</p>
+      <p class="source">أصله في {original.source}</p>
+
+      <div class="actions">
+        <Action tone="ivory" aria-expanded="false" aria-controls="dua-original" data-toggle>النص الأصلي</Action>
+        <Action tone="ivory" data-copy>نسخ</Action>
+        <Action tone="ivory" data-share>مشاركة</Action>
+      </div>
+      <p class="sr-only" aria-live="polite" data-status></p>
+
+      <div id="dua-original" class="original">
+        <p class="type-dua">{original.text}</p>
+      </div>
+    </div>
+  </section>
+</home-dua>
+
+<style>
+  .dua {
+    position: relative;
+    isolation: isolate;
+    padding-block: 3rem 3.5rem;
+    background: var(--color-ivory);
+  }
+  .dua:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* حافة العاجي عقد مدبب واسع */
+  .crown {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: clamp(1.75rem, 5vw, 4rem);
+  }
+  .fill {
+    fill: var(--color-ivory);
+  }
+  .edge {
+    fill: none;
+    stroke: var(--color-lamp);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .glow {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: -1;
+    width: min(100%, 52rem);
+    height: 20rem;
+    translate: -50% 0;
+    transform-origin: 50% 0;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.36), rgb(227 184 108 / 0.13) 55%, transparent);
+  }
+  .arrival {
+    opacity: 0;
+    background: radial-gradient(closest-side, rgb(232 176 84 / 0.7), rgb(227 184 108 / 0.3) 55%, transparent);
+  }
+
+  .column {
+    max-width: 44rem;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    line-height: 1.5;
+  }
+
+  .text {
+    margin-top: 1rem;
+    font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem);
+  }
+
+  .source {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-bronze);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+  }
+  .actions :global(.action) {
+    min-height: 46px;
+    min-width: 5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 150ms;
+  }
+  .actions :global(.action:hover),
+  .actions :global(.action[aria-expanded='true']) {
+    background: rgb(122 83 22 / 0.1);
+  }
+  :global(html:not(.js)) .actions {
+    display: none;
+  }
+
+  .original {
+    margin-top: 1.5rem;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--color-lamp);
+  }
+  :global(html.js) .original:not([data-open]) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { copyText, shareText, type CopyResult } from '@/lib/share';
+
+  class HomeDua extends HTMLElement {
+    #listeners = new AbortController();
+    #timer = 0;
+
+    connectedCallback(): void {
+      this.#listeners = new AbortController();
+      const { signal } = this.#listeners;
+      const text = this.querySelector('[data-dua]')!.textContent!.trim();
+      const toggle = this.querySelector<HTMLButtonElement>('[data-toggle]')!;
+      const panel = this.querySelector<HTMLElement>('.original')!;
+      const copy = this.querySelector<HTMLButtonElement>('[data-copy]')!;
+      const share = this.querySelector<HTMLButtonElement>('[data-share]')!;
+
+      toggle.addEventListener(
+        'click',
+        () => {
+          const open = panel.toggleAttribute('data-open');
+          toggle.setAttribute('aria-expanded', String(open));
+          if (!open || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          panel.animate(
+            [
+              { opacity: 0, transform: 'translateY(-0.75rem)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 220, easing: 'ease-out' },
+          );
+        },
+        { signal },
+      );
+      copy.addEventListener('click', async () => this.#confirm(copy, 'نسخ', await copyText(text)), { signal });
+      share.addEventListener(
+        'click',
+        async () => {
+          const result = await shareText({
+            title: 'صدقة جارية — الدكتورة أمل العوضي الديب',
+            text,
+            url: `${location.origin}/`,
+          });
+          // بلا مشاركة نظام ينسخ النص والرابط
+          if (result === 'copied') this.#confirm(share, 'مشاركة', result);
+        },
+        { signal },
+      );
+    }
+
+    disconnectedCallback(): void {
+      this.#listeners.abort();
+      clearTimeout(this.#timer);
+    }
+
+    #confirm(button: HTMLButtonElement, label: string, result: CopyResult): void {
+      if (result !== 'copied') return;
+      const status = this.querySelector('[data-status]')!;
+      clearTimeout(this.#timer);
+      this.querySelector('[data-copy]')!.textContent = 'نسخ';
+      this.querySelector('[data-share]')!.textContent = 'مشاركة';
+      button.textContent = status.textContent = 'تم النسخ';
+      this.#timer = window.setTimeout(() => {
+        button.textContent = label;
+        status.textContent = '';
+      }, 2000);
+    }
+  }
+
+  if (!customElements.get('home-dua')) customElements.define('home-dua', HomeDua);
+</script>

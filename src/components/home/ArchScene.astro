@@ -1,0 +1,143 @@
+---
+// رواق الحرم ليلًا خلف الـhero: ثلاث طبقات (رواق بعيد، جدار بعقود لها سُمك، أعمدة أمامية).
+// الفانوس أمام منتصفه: الوجه المقابل له من كل عقد وعمود مضاء، والدفء يخفت مع البعد.
+const FLOOR = 470;
+const BAY = 320;
+type Arch = { x: number; w: number; spring: number; apex: number };
+
+const controls = ({ x, w, spring, apex }: Arch) => {
+  const rise = spring - apex;
+  return {
+    mid: x + w / 2,
+    l1: `${x} ${spring - rise * 0.6}`,
+    l2: `${x + w * 0.26} ${apex + rise * 0.24}`,
+    r1: `${x + w * 0.74} ${apex + rise * 0.24}`,
+    r2: `${x + w} ${spring - rise * 0.6}`,
+  };
+};
+const whole = (a: Arch) => {
+  const c = controls(a);
+  return `M${a.x} ${FLOOR}V${a.spring}C${c.l1} ${c.l2} ${c.mid} ${a.apex}C${c.r1} ${c.r2} ${a.x + a.w} ${a.spring}V${FLOOR}Z`;
+};
+// باطن العقد: نصفه الأيسر أو الأيمن، بين الفتحة الخارجية والداخلية
+const reveal = (out: Arch, inner: Arch, side: 'l' | 'r') => {
+  const o = controls(out);
+  const i = controls(inner);
+  return side === 'l'
+    ? `M${out.x} ${FLOOR}V${out.spring}C${o.l1} ${o.l2} ${o.mid} ${out.apex}V${inner.apex}C${i.l2} ${i.l1} ${inner.x} ${inner.spring}V${FLOOR}Z`
+    : `M${out.x + out.w} ${FLOOR}V${out.spring}C${o.r2} ${o.r1} ${o.mid} ${out.apex}V${inner.apex}C${i.r1} ${i.r2} ${inner.x + inner.w} ${inner.spring}V${FLOOR}Z`;
+};
+const warmth = (x: number) => +Math.max(0.16, 1 - Math.abs(x - 800) / 760).toFixed(2);
+
+const bays = [0, 1, 2, 3, 4].map((n) => {
+  const out: Arch = { x: n * BAY + 30, w: 260, spring: 292, apex: 128 };
+  const inner: Arch = { x: out.x + 30, w: 200, spring: 300, apex: 170 };
+  const centre = out.x + out.w / 2;
+  return { out, inner, centre, k: warmth(centre) };
+});
+const holes = bays.map((bay) => whole(bay.out)).join('');
+const far = Array.from({ length: 20 }, (_, n) => whole({ x: n * 80 + 14, w: 52, spring: 372, apex: 318 })).join('');
+const columns = [0, 1, 2, 3, 4, 5].map((n) => {
+  const x = n * BAY;
+  return { x, k: warmth(x), light: x < 800 ? 'r' : 'l' };
+});
+const column = (x: number) =>
+  `M${x - 27} 284h54v9l-12 15h-30l-12-15ZM${x - 15} 308h30V448h-30ZM${x - 21} 448h42v8h5v14h-52v-14h5Z`;
+---
+
+<svg class="scene" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ha-jamb" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffa510" stop-opacity=".68" />
+      <stop offset=".6" stop-color="#ff9a0a" stop-opacity=".32" />
+      <stop offset="1" stop-color="#f58f05" stop-opacity=".1" />
+    </linearGradient>
+    <linearGradient id="ha-r">
+      <stop offset=".1" stop-color="#ffad2e" stop-opacity="0" />
+      <stop offset=".78" stop-color="#ffb63c" stop-opacity=".6" />
+      <stop offset="1" stop-color="#ffd27a" stop-opacity=".25" />
+    </linearGradient>
+    <linearGradient id="ha-l">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".25" />
+      <stop offset=".22" stop-color="#ffb63c" stop-opacity=".6" />
+      <stop offset=".9" stop-color="#ffad2e" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="ha-pool">
+      <stop offset="0" stop-color="#ffaa2a" stop-opacity=".34" />
+      <stop offset=".55" stop-color="#ff9d1e" stop-opacity=".1" />
+      <stop offset="1" stop-color="#ff9d1e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  {/* الرواق البعيد، يظهر من خلال الفتحات */}
+  <path d={far} fill="#10294a" stroke="#e3b86c" stroke-opacity=".2" />
+  <ellipse class="light" cx="800" cy="440" rx="760" ry="150" fill="url(#ha-pool)" />
+
+  <path d={`M0 106H1600V${FLOOR}H0Z${holes}`} fill="#0c2242" fill-rule="evenodd" />
+
+  {
+    bays.map(({ out, inner, centre, k }) => (
+      <g>
+        {(['l', 'r'] as const).map((side) => {
+          const lit = centre === 800 || (side === 'l') === centre < 800;
+          return (
+            <>
+              <path d={reveal(out, inner, side)} fill={lit ? '#0d1c33' : '#030c1a'} />
+              {lit && <path d={reveal(out, inner, side)} fill="url(#ha-jamb)" opacity={centre === 800 ? 0.7 : k} />}
+            </>
+          );
+        })}
+        <path d={whole(out)} fill="none" stroke="#e3b86c" stroke-width="1.5" opacity={0.15 + k * 0.4} />
+        <path d={whole(inner)} fill="none" stroke="#e3b86c" opacity={0.08 + k * 0.22} />
+      </g>
+    ))
+  }
+
+  {/* إفريز بارز: وجه علوي مضاء وظل تحته */}
+  <path d="M0 92H1600V106H0Z" fill="#122c52" />
+  <path d="M0 106H1600V115H0Z" fill="#040e1f" opacity=".6" />
+  <path d="M0 92.500H1600M0 105.500H1600" stroke="#e3b86c" stroke-opacity=".18" />
+
+  {
+    columns.map(({ x, k, light }) => (
+      <g>
+        <path d={column(x)} fill="#020914" opacity=".6" transform={`translate(${light === 'r' ? -13 : 13} 0)`} />
+        <path d={column(x)} fill="#102a4e" />
+        <path d={column(x)} fill={`url(#ha-${light})`} opacity={+(k * 0.8).toFixed(2)} />
+        <path
+          d={`M${x + (light === 'r' ? 8 : -8)} 310V446M${x - 27} 284.500h54M${x - 15} 316h30M${x - 15} 440h30`}
+          stroke="#ffd27a"
+          stroke-width="1.500"
+          opacity={+(k * 0.55).toFixed(2)}
+        />
+      </g>
+    ))
+  }
+
+  <path d={`M0 ${FLOOR}H1600V500H0Z`} fill="#0a1e3a" />
+  <path d={`M0 ${FLOOR + 0.5}H1600`} stroke="#e3b86c" stroke-opacity=".28" />
+  <ellipse class="light" cx="800" cy="476" rx="520" ry="34" fill="url(#ha-pool)" />
+</svg>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -2;
+    width: 100%;
+    height: 8.5rem;
+    pointer-events: none;
+    opacity: 0.85;
+    mask-image: linear-gradient(to top, #000 45%, transparent 97%);
+  }
+  .light {
+    mix-blend-mode: screen;
+  }
+  @media (min-width: 48rem) {
+    .scene {
+      /* يتبع عرض الشاشة: العقود كاملة والإفريز يتلاشى قبل النص */
+      height: min(27vw, 60%);
+      opacity: 0.75;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import { fixedTexts } from '@/lib/content';
+
+const { text, ref } = fixedTexts.hero_ayah;
+---
+
+<section class="page-container ayah">
+  <p class="font-quran type-quran">{text}</p>
+  <p class="ref">{ref}</p>
+</section>
+
+<style>
+  .ayah {
+    max-width: 44rem;
+    padding-block: 3rem clamp(3.75rem, 8vw, 6rem);
+    text-align: center;
+  }
+  .type-quran {
+    text-wrap: balance;
+  }
+  .ref {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-lamp);
+  }
+  .ref::before,
+  .ref::after {
+    content: '';
+    width: 3.5rem;
+    height: 1px;
+    background: rgb(227 184 108 / 0.45);
+  }
+</style>
