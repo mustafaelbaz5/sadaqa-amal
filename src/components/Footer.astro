@@ -1,0 +1,62 @@
+---
+interface Props {
+  tone?: 'night' | 'ivory';
+}
+
+const { tone = 'night' } = Astro.props;
+---
+
+<footer class:list={['site-footer', tone]}>
+  <div class="page-container">
+    <p class="dua">اللهم اجعل هذا العمل خالصًا لوجهك الكريم</p>
+    <p class="credit">
+      نص المصحف: <a href="https://qurancomplex.gov.sa">مجمع الملك فهد</a> عبر <a href="https://quran.com/ar">Quran.com</a>؛
+      التلاوات: <a href="https://mp3quran.net/ar">MP3Quran</a>؛
+      الأذكار: <a href="https://www.hisnmuslim.com">حصن المسلم</a> و<a href="https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB">Seen-Arabic</a>
+    </p>
+    <nav aria-label="المصادر">
+      <a class="sources" href="/sources">المصادر</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    padding-block: 2.5rem 1.5rem;
+    border-top: 1px solid rgb(246 235 218 / 0.14);
+    color: var(--color-mist);
+    --link: var(--color-ivory);
+  }
+  .site-footer.ivory {
+    border-top-color: rgb(7 26 48 / 0.14);
+    color: var(--color-night);
+    --link: var(--color-bronze);
+    --focus-color: var(--color-bronze);
+  }
+  .dua {
+    font-family: var(--font-dua);
+    font-size: 1.5rem;
+    line-height: 1.9;
+    color: var(--link);
+  }
+  .credit {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    line-height: 2;
+  }
+  .credit a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .sources {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+</style>
