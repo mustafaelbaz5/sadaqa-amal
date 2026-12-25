@@ -1,7 +1,7 @@
 ---
 // فانوس معلّق يتأرجح باللمس. زخرفي بالكامل: لا معلومة تعتمد عليه ولا يأخذ focus.
 // الأب يقص ما فوق نقطة التعليق وجانبي الشاشة بـ overflow: clip (لا يعزل ضوء الفانوس).
-import Lantern from '@/components/Lantern.astro';
+import Lantern from './Lantern.astro';
 
 interface Props {
   /** ارتفاع الفانوس: رقم بالبكسل أو قيمة CSS. */
@@ -74,5 +74,5 @@ const height = typeof size === 'number' ? `${size}px` : size;
 </style>
 
 <script>
-  import '@/lib/lantern-swing';
+  import './lantern-swing';
 </script>

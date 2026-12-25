@@ -1,12 +1,12 @@
 // حركة الـhero: توقيت الفانوس في الافتتاحية، عمق الطبقات مع المؤشر والتمرير، وضوء «ادعُ لها».
 // كل شيء يتوقف عند السكون. تتحرك transform وopacity فقط.
-import '@/lib/lamp-light';
-import '@/lib/lantern-swing';
+import '@/components/lantern/lamp-light';
+import '@/components/lantern/lantern-swing';
+import { reducedMotion } from '@/lib/motion';
 
 const LAMP_AT = 800;
 const INTRO_END = 2400;
 const SCROLL_AFTER = 750; // يُرى الضوء وهو يصعد قبل أن يبدأ التمرير
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PARALLAX = '(min-width: 48rem) and (min-aspect-ratio: 1/1) and (hover: hover) and (pointer: fine)';
 
 class HomeHero extends HTMLElement {

@@ -1,5 +1,7 @@
-// بندول مخمّد للفانوس المعلّق. يُستخدم مع components/HangingLantern.astro.
+// بندول مخمّد للفانوس المعلّق. يُستخدم مع ./HangingLantern.astro.
 // لا يُدار غلاف حول الفانوس (يعزل hard-light عن الخلفية)، بل كل طبقة على حدة حول نقطة التعليق.
+
+import { reducedMotion } from '@/lib/motion';
 
 const MAX = 16; // أقصى ميل بالدرجات
 const STEP = 1 / 120;
@@ -10,7 +12,6 @@ const LAG_DAMPING = 9;
 const PUSH = 24; // درجة/ثانية لكل nudge(1)
 const DRAG_SLOP = 8;
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 
 export class LanternSwing extends HTMLElement {

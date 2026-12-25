@@ -1,6 +1,7 @@
 // <tasbeeh-board>: العد، والأدوات، ونوافذ الاختيار.
-import '@/lib/lamp-light';
-import '@/lib/lantern-swing';
+import '@/components/lantern/lamp-light';
+import '@/components/lantern/lantern-swing';
+import { reducedMotion } from '@/lib/motion';
 import { write } from '@/lib/storage';
 import { cleanDhikr, decrement, increment, isComplete, restore, withDhikr, withTarget, type Tasbeeh } from './state';
 
@@ -22,7 +23,6 @@ function saveVibrate(on: boolean): void {
   }
 }
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const onArc = (angle: number) => `rotate(${angle}deg) translateY(var(--bead-r))`;
 
 class TasbeehBoard extends HTMLElement {
