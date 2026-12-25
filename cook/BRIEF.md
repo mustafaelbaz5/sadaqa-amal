@@ -2,7 +2,7 @@
 
 Status: ready, not started. يبدأ بعد نجاح المرحلة 0.
 
-Target: تصميم الرئيسية وصفحة سورة والمسبحة، موبايل أولًا، RTL. Stack: Astro + Tailwind + React islands.
+Target: تصميم الرئيسية وصفحة سورة والمسبحة، موبايل أولًا، RTL. Stack: Astro + Tailwind + custom elements.
 References: cook/refs/R01 (`R01-home-mockup.jpeg`)، وR02 إلى R04 روابط في docs/09. نفس الجودة والاتجاه، بأسلوب خاص، لا نسخ مطابق.
 Bar: composition 9/10، light 9/10، color 9/10، typography 9/10، motion 9/10.
 Calibration offset: none yet.

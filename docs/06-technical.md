@@ -2,7 +2,7 @@
 
 - **Node:** 22.24.0. ‏Astro 7.5.3 يتطلب 22.23.4 أو أحدث.
 - **Framework:** Astro 7.5.3 + TypeScript 6.0.3 (‏`@astrojs/check` 0.9.12 لا يدعم TypeScript 7).
-- **التفاعل:** React islands في المشغّل والمسبحة والعدادات والختمة فقط.
+- **التفاعل:** TypeScript مباشر في custom elements صغيرة، بلا React (T-08).
 - **Styling:** Tailwind CSS 4.3.5. الخطوط والألوان في docs/09.
 - **الحركة:** CSS وWeb Animations API، بلا مكتبة animation.
 - **المشغّل:** ثابت أسفل الشاشة ويستمر بين الصفحات (Astro ClientRouter مع `transition:persist`).
