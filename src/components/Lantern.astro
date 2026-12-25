@@ -319,7 +319,6 @@ const height = typeof size === 'number' ? `${size}px` : size;
     display: inline-block;
     height: var(--lantern-h);
     aspect-ratio: 200 / 416;
-    isolation: isolate;
   }
 
   svg {
@@ -338,11 +337,14 @@ const height = typeof size === 'number' ? `${size}px` : size;
     opacity: 0;
   }
 
-  /* ضوء ساقط: ممتد لأسفل ويتلاشى قبل حواف طبقته، فلا حلقة ولا حافة */
+  /* ضوء ساقط: ممتد لأسفل ويتلاشى قبل حواف طبقته، فلا حلقة ولا حافة.
+     hard-light يرفع الأحمر والأخضر ويخفض الأزرق، فيبقى الضوء ذهبيًا فوق الكحلي لا بنيًا.
+     لذلك لا isolation على .lantern. عرض الضوء يتحكم فيه --glow-spread. */
   .glows {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    mix-blend-mode: hard-light;
   }
 
   .glow {
@@ -351,44 +353,54 @@ const height = typeof size === 'number' ? `${size}px` : size;
   }
 
   .glow-wide {
-    inset: 12% -110% -48%;
+    inset: 6% calc(-1 * var(--glow-spread, 120%)) -52%;
     background: radial-gradient(
-      closest-side at 50% 50%,
-      rgb(238 184 96 / 0.26),
-      rgb(230 170 82 / 0.18) 25%,
-      rgb(227 165 78 / 0.09) 50%,
-      rgb(227 165 78 / 0.03) 74%,
+      closest-side,
+      rgb(255 203 92 / 0.51),
+      rgb(255 199 86 / 0.391) 18%,
+      rgb(255 191 76 / 0.238) 38%,
+      rgb(255 185 70 / 0.119) 56%,
+      rgb(255 181 64 / 0.047) 74%,
+      rgb(255 179 62 / 0.012) 88%,
       transparent
     );
     transform-origin: 50% 34%;
   }
 
   .glow-core {
-    inset: 36% -30% 8%;
+    inset: 30% -55% 0%;
     background: radial-gradient(
       closest-side,
-      rgb(255 214 136 / 0.5),
-      rgb(246 188 96 / 0.26) 38%,
-      rgb(236 172 80 / 0.08) 70%,
+      rgb(255 219 146 / 0.612),
+      rgb(255 211 118 / 0.408) 22%,
+      rgb(255 199 86 / 0.187) 48%,
+      rgb(255 189 74 / 0.06) 74%,
       transparent
     );
     transform-origin: 50% 47%;
   }
 
   .glow-fall {
-    inset: 68% -45% -40%;
-    background: radial-gradient(closest-side, rgb(244 190 100 / 0.16), rgb(236 172 80 / 0.06) 55%, transparent);
+    inset: 66% -80% -52%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 199 84 / 0.255),
+      rgb(255 189 72 / 0.136) 42%,
+      rgb(255 183 66 / 0.043) 72%,
+      transparent
+    );
     transform-origin: 50% 0;
   }
 
   .glow-flare {
     inset: 26% -75% -10%;
     opacity: 0;
+    mix-blend-mode: hard-light;
     background: radial-gradient(
       closest-side,
-      rgb(255 226 160 / 0.6),
-      rgb(246 190 98 / 0.24) 40%,
-      rgb(236 172 80 / 0.06) 72%,
+      rgb(255 221 160 / 0.34),
+      rgb(255 199 96 / 0.145) 40%,
+      rgb(255 185 74 / 0.043) 72%,
       transparent
     );
   }
