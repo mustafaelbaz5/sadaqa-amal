@@ -2,6 +2,9 @@
 assets/photos/dr-amal-original.png
 assets/photos/previous/
 
+# لقطات المراجعة، يعاد إنتاجها
+cook/stills/
+
 node_modules/
 dist/
 .astro/

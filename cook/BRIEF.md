@@ -1,6 +1,6 @@
 # Brief: صدقة جارية — الدكتورة أمل
 
-Status: ready, not started. يبدأ بعد نجاح المرحلة 0.
+Status: stills جاهزة، في انتظار موافقة صاحب المشروع.
 
 Target: تصميم الرئيسية وصفحة سورة والمسبحة، موبايل أولًا، RTL. Stack: Astro + Tailwind + custom elements.
 References: cook/refs/R01 (`R01-home-mockup.jpeg`)، وR02 إلى R04 روابط في docs/09. نفس الجودة والاتجاه، بأسلوب خاص، لا نسخ مطابق.
