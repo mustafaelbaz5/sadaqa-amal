@@ -1,31 +1,120 @@
 ---
+import { ClientRouter, fade } from 'astro:transitions';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import { QURAN_FONT_URL } from '@/lib/quran-font';
 import '@/styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
+  /** الصفحة تعرض آيات: يُحمَّل خط المصحف مبكرًا. */
+  quran?: boolean;
+  tone?: 'night' | 'ivory';
 }
 
 const {
   title = 'صدقة جارية — الدكتورة أمل العوضي الديب',
   description = 'صدقة جارية على روح الدكتورة أمل: قرآن وأذكار وأدعية. شاركنا الدعاء لها.',
+  quran = false,
+  tone = 'night',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" transition:animate={fade({ duration: '0.2s' })}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#071A30" />
+    <meta name="theme-color" content={tone === 'night' ? '#071A30' : '#F6EBDA'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {quran && (
+      <>
+        <link rel="preconnect" href={new URL(QURAN_FONT_URL).origin} crossorigin />
+        <link rel="preload" href={QURAN_FONT_URL} as="font" type="font/woff2" crossorigin />
+      </>
+    )}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // التنقل يستبدل خصائص <html>، فننقلها للصفحة الجديدة
+      document.addEventListener('astro:before-swap', function (event) {
+        var next = event.newDocument.documentElement.classList;
+        next.add('js');
+        if (document.documentElement.classList.contains('quran-font-ready')) next.add('quran-font-ready');
+      });
+    </script>
+    <ClientRouter />
   </head>
-  <body class="bg-night text-ivory">
-    <a href="#main" class="sr-only focus:not-sr-only">تخطَّ إلى المحتوى</a>
+  <body class:list={['flex min-h-dvh flex-col', tone === 'night' ? 'bg-night text-ivory' : 'surface-ivory']}>
+    <a href="#main" class="skip-link">انتقل إلى المحتوى</a>
+    <Header tone={tone} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <Footer tone={tone} />
+
+    <div class="font-notice" data-font-notice data-state="none" role="status">
+      <p class="when-loading">جارٍ تحميل خط المصحف</p>
+      <p class="when-failed">تعذر تحميل خط المصحف.</p>
+      <button type="button" class="when-failed retry" data-font-retry>حاول مرة أخرى</button>
+    </div>
   </body>
 </html>
+
+<script>
+  import { initQuranFontGate } from '@/lib/quran-font';
+  initQuranFontGate();
+</script>
+
+<style>
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 20px;
+    top: -10rem;
+    z-index: 40;
+    padding: 0.5rem 1rem;
+    background: var(--color-lamp);
+    color: var(--color-night);
+    border-radius: 4px;
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+
+  .font-notice {
+    position: fixed;
+    inset-inline: 20px;
+    bottom: 20px;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.5rem 1rem;
+    background: var(--color-night-raised);
+    color: var(--color-ivory);
+    border: 1px solid rgb(227 184 108 / 0.4);
+    border-radius: 4px;
+  }
+  .font-notice[data-state='none'] {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .font-notice:not([data-state='loading']) .when-loading,
+  .font-notice:not([data-state='failed']) .when-failed {
+    display: none;
+  }
+  .retry {
+    min-height: 44px;
+    color: var(--color-lamp);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+</style>

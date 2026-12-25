@@ -16,6 +16,42 @@
   --font-dua: "Scheherazade New", serif;
   /* خط المجمع وحده: لا تضف خطًا بديلًا */
   --font-quran: "UthmanicHafs1Ver18";
+
+  --text-title: clamp(2.75rem, 1.5rem + 5.3vw, 5.5rem);
+}
+
+/* حاوية الصفحة: هامش 20px */
+@utility page-container {
+  width: 100%;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* سطح القراءة العاجي */
+@utility surface-ivory {
+  background-color: var(--color-ivory);
+  color: var(--color-night);
+  --focus-color: var(--color-bronze);
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-title);
+  line-height: 1.35;
+}
+
+/* يتحكم الزائر في الحجم بتغيير --quran-size (من 22 إلى 44px) */
+@utility type-quran {
+  font-size: var(--quran-size, 1.75rem);
+  line-height: 2.1;
+}
+
+@utility type-dua {
+  font-family: var(--font-dua);
+  font-size: 1.5rem;
+  line-height: 2;
 }
 
 /* يُحمَّل من خادم Quran Foundation ولا يُستضاف عندنا (docs/04) */
@@ -28,12 +64,24 @@
 @layer base {
   body {
     font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  /* على main لا body: قيمة body تنتقل إلى الـviewport فلا تقص ضوء الفانوس */
+  main {
+    overflow-x: clip;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-lamp);
+    outline: 2px solid var(--focus-color, var(--color-lamp));
     outline-offset: 2px;
   }
+}
+
+/* لا تظهر آية بغير خط المجمع */
+html.js:not(.quran-font-ready) .font-quran {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
