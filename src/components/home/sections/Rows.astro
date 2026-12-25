@@ -1,0 +1,155 @@
+---
+// رموز بخط واحد، لكل قسم رمزه. pathLength=1 ليرسم الرمز نفسه.
+const rows = [
+  // موجات صوت
+  { title: 'التلاوات', text: 'بأصوات كبار القراء', href: '/listen', icon: 'M5 13v6M10 8v16M16 4v24M22 9v14M27 13v6' },
+  // مذياع وهوائي
+  { title: 'إذاعة القرآن', text: 'بث مباشر من القاهرة', href: '/radio', icon: 'M4 12H28V27H4ZM8 12L24 4M10.5 16a3.5 3.5 0 1 0 .1 0M18 17h6M18 22h6' },
+  // علامة كتاب
+  { title: 'ختمتي', text: 'تابع ختمتك الخاصة', href: '/khatma', icon: 'M8 4H24V28L16 21L8 28ZM12 11.5l3 3l5.5-6' },
+  // كفّان مرفوعتان
+  { title: 'الأدعية', text: 'من القرآن والسنة', href: '/duas', icon: 'M14.500 29V8C14.500 3.500 8 3.500 8 8V18L5.500 15C4 13 1.500 14.500 2.800 17L8.500 29M17.500 29V8C17.500 3.500 24 3.500 24 8V18L26.500 15C28 13 30.500 14.500 29.200 17L23.500 29' },
+  // شروق
+  { title: 'وردي اليومي', text: 'خطوات صغيرة كل يوم', href: '/wird', icon: 'M3 25H29M8 25a8 8 0 0 1 16 0M16 12V6M7.500 16L4 13M24.500 16L28 13' },
+  // صورة في إطار
+  { title: 'الذكريات', text: 'صور من حياتها', href: '/memories', icon: 'M4 6H28V26H4ZM4 22l8-8l6 6l4-4l6 6M21 10.500a1.500 1.500 0 1 0 .1 0' },
+  // باب بعقد مفتوح
+  { title: 'أبواب الخير', text: 'جهات للصدقة', href: '/charity', icon: 'M6 28V13C6 8 11 5 16 3C21 5 26 8 26 13V28M3 28H29M11 28V15L19 12V28' },
+];
+---
+
+<ul>
+  {rows.map((row) => (
+    <li>
+      <a href={row.href}>
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path pathLength="1" d={row.icon} />
+        </svg>
+        <span class="title">{row.title}</span>
+        <span class="text">{row.text}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    min-width: 0;
+    margin-top: 0.5rem;
+  }
+  li {
+    border-bottom: 1px solid rgb(122 83 22 / 0.28);
+  }
+  a {
+    --focus-color: var(--color-bronze);
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem auto 1fr;
+    align-items: center;
+    column-gap: 0.75rem;
+    min-height: 60px;
+    padding-block: 0.5rem;
+    overflow: hidden;
+  }
+  svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  path {
+    stroke-dasharray: 1 1;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .text {
+    justify-self: end;
+    text-align: end;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-bronze);
+  }
+  /* خط ذهبي يبقى، وضوء يمر فوقه مرة من اليمين إلى اليسار */
+  a::before,
+  a::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    pointer-events: none;
+  }
+  a::before {
+    background: var(--color-lamp);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform 420ms ease-out;
+  }
+  a::after {
+    height: 14px;
+    background:
+      linear-gradient(var(--color-bronze), var(--color-bronze)) bottom / 100% 2px no-repeat,
+      radial-gradient(50% 100% at 50% 100%, rgb(227 184 108 / 0.95), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 50%, transparent 75%);
+    mask-image: linear-gradient(to right, transparent 25%, #000 50%, transparent 75%);
+    transform: translateX(100%);
+  }
+  a:is(:focus-visible, :active)::before {
+    transform: scaleX(1);
+  }
+  a:is(:focus-visible, :active)::after {
+    animation: pass 700ms ease-in-out 1;
+  }
+  a:is(:focus-visible, :active) path {
+    animation: draw 650ms ease-out 1;
+  }
+  @media (hover: hover) {
+    a:hover::before {
+      transform: scaleX(1);
+    }
+    a:hover::after {
+      animation: pass 700ms ease-in-out 1;
+    }
+    a:hover path {
+      animation: draw 650ms ease-out 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a::after {
+      display: none;
+    }
+    a path {
+      animation: none !important;
+    }
+  }
+  @keyframes pass {
+    from {
+      transform: translateX(75%);
+    }
+    to {
+      transform: translateX(-75%);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (min-width: 64rem) {
+    ul {
+      margin: 0;
+      align-self: center;
+    }
+  }
+</style>
