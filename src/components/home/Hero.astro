@@ -1,225 +1,99 @@
 ---
-import { Picture } from 'astro:assets';
-import portrait from '../../../assets/photos/dr-amal-portrait.png';
 import Action from '@/components/Action.astro';
-import Lantern from '@/components/Lantern.astro';
-import ArchScene from './ArchScene.astro';
-
-// عقد مدبب واحد للقص (إحداثيات 0..1) وللخطين الذهبيين (100×125)
-const clip = 'M0 1V.4C0 .18 .22 .08 .5 0C.78 .08 1 .18 1 .4V1Z';
-const outline = 'M0 125V50C0 22.5 22 10 50 0C78 10 100 22.5 100 50V125';
+import HangingLantern from '@/components/HangingLantern.astro';
+import Scene from './hero/Scene.astro';
 ---
 
 <home-hero class="hero">
   <script is:inline>
-    // الافتتاحية الأولى فقط: نُخفت طبقات الضوء قبل أول رسم (وتعود وحدها لو تعطل الـscript)
+    // الافتتاحية مرة في الجلسة، وتُحدَّد قبل أول رسم. تخزين مقفول = المشهد النهائي فورًا
     (function (hero) {
       try {
         if (sessionStorage.getItem('sa:lit')) return;
-      } catch (error) {}
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) hero.dataset.intro = 'pending';
+      } catch (error) {
+        return;
+      }
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) hero.dataset.intro = 'play';
     })(document.currentScript.parentElement);
   </script>
 
-  <ArchScene />
-
-  <div class="page-container stage">
-    <div class="niche">
-      <span class="halo" data-halo aria-hidden="true"></span>
-      <div class="frame">
-        <svg class="lines" viewBox="0 0 100 125" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d={outline} />
-        </svg>
-        <span class="finial" aria-hidden="true"></span>
-        <div class="window">
-          <Picture
-            src={portrait}
-            formats={['avif', 'webp']}
-            fallbackFormat="webp"
-            widths={[240, 360, 480]}
-            sizes="(min-width: 64rem) 300px, 260px"
-            width={300}
-            height={375}
-            quality={82}
-            alt="الدكتورة أمل العوضي الديب"
-            loading="eager"
-            fetchpriority="high"
-          />
-          <svg class="lines inner" viewBox="0 0 100 125" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d={outline} />
-          </svg>
-        </div>
-      </div>
-      <span class="sill" aria-hidden="true"></span>
-      <svg width="0" height="0" aria-hidden="true" focusable="false" class="defs">
-        <clipPath id="home-arch" clipPathUnits="objectBoundingBox"><path d={clip} /></clipPath>
-      </svg>
+  <Scene>
+    <div class="lamp" data-lamp>
+      <HangingLantern size="var(--lamp-h)" chain="var(--chain)" opening />
     </div>
+    <span class="spark" data-spark aria-hidden="true"></span>
+  </Scene>
 
-    <div class="lamp">
-      <span class="chain" aria-hidden="true"></span>
-      <Lantern size="var(--lamp-h)" opening />
-    </div>
-
-    <div class="words">
-      <h1 class="type-title" data-title>صدقة جارية</h1>
-      <p class="under">على روح الدكتورة <span class="name">أمل العوضي الديب،</span> <span class="mercy">رحمها الله</span></p>
-      <div class="cta">
-        <Action href="/quran/67" variant="primary">ابدأ القراءة</Action>
-        <Action href="#dua" class="pray" data-pray>ادعُ لها</Action>
-      </div>
+  <div class="words">
+    <h1 class="type-title">صدقة جارية</h1>
+    <p class="under">على روح الدكتورة <span class="name">أمل العوضي الديب،</span> <span class="mercy">رحمها الله</span></p>
+    <div class="cta">
+      <Action href="/quran/67" variant="primary">ابدأ القراءة</Action>
+      <Action href="#dua" class="pray" data-pray>ادعُ لها</Action>
     </div>
   </div>
 </home-hero>
 
 <style>
+  /* --frame: ارتفاع الصورة الأصلية (1109×1419). على الموبايل بعرض الشاشة كاملًا */
   .hero {
-    display: grid;
+    --frame: min(calc(100vw * 1419 / 1109), 74svh);
+    --lamp-h: min(12rem, 48vw);
+    --lamp-top: 5rem;
+    --chain: calc(var(--lamp-top) - 4rem);
+    display: block;
     position: relative;
     isolation: isolate;
     overflow: clip;
-    /* ضوء دافئ يتجمع حول الفانوس. screen يبقيه ذهبيًا فوق الكحلي */
-    background:
-      radial-gradient(75% 45% at 18% 28%, rgb(255 170 40 / 0.15), transparent 75%),
-      var(--color-night);
-    background-blend-mode: screen;
-  }
-
-  .stage {
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-    grid-template-areas:
-      'niche lamp'
-      'words words';
-    align-items: start;
-    column-gap: 0.5rem;
-    padding-top: 1.75rem;
-    padding-bottom: 7.5rem;
-  }
-
-  .niche {
-    grid-area: niche;
-    position: relative;
-    width: min(16.25rem, 66vw);
-  }
-
-  /* الضوء خلف الإطار فقط: لا طبقة فوق الوجه */
-  .halo {
-    position: absolute;
-    inset: -18% -20px -12%;
-    z-index: -1;
-    pointer-events: none;
-    mix-blend-mode: screen;
-    background: radial-gradient(
-      closest-side at 50% 46%,
-      rgb(255 178 56 / 0.34),
-      rgb(255 164 40 / 0.14) 55%,
-      rgb(255 156 30 / 0.04) 80%,
-      transparent
-    );
-  }
-
-  /* فوق ضوء الفانوس: لا يصل أي لون إلى الصورة */
-  .frame {
-    position: relative;
-    z-index: 1;
-    padding: 9px 9px 0;
-  }
-
-  .window {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    clip-path: url(#home-arch);
-  }
-  .window :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .lines {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-    fill: none;
-    stroke: var(--color-lamp);
-    stroke-width: 1.5px;
-  }
-  .lines path {
-    vector-effect: non-scaling-stroke;
-  }
-  .lines.inner {
-    stroke-width: 2px;
-    opacity: 0.55;
-  }
-
-  .finial {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    width: 7px;
-    height: 7px;
-    translate: -50% 0;
-    rotate: 45deg;
-    background: var(--color-lamp);
-  }
-
-  .sill {
-    display: block;
-    height: 7px;
-    margin-inline: -6px;
-    border-top: 1.5px solid var(--color-lamp);
-    border-bottom: 1px solid rgb(227 184 108 / 0.45);
-  }
-
-  .defs {
-    position: absolute;
+    background: var(--color-night);
   }
 
   .lamp {
-    grid-area: lamp;
-    position: relative;
-    justify-self: center;
-    --lamp-h: clamp(7.5rem, 46vw, 11.5rem);
-    margin-top: 2.25rem;
-    height: var(--lamp-h);
-  }
-  .lamp :global(.lantern) {
-    display: block;
-  }
-  /* حلقات الفانوس نفسها (كل 22 وحدة). تمتد لأعلى ويقصها الـhero عند خط الـheader */
-  .chain {
     position: absolute;
-    bottom: calc(100% - var(--lamp-h) * 0.018);
-    left: 50%;
-    width: calc(var(--lamp-h) * 0.048);
-    height: 40rem;
-    translate: -50% 0;
+    top: var(--lamp-top);
+    right: 1.125rem;
+    --glow-spread: 90%;
+  }
+  /* عمق: نحرك أجزاء الفانوس نفسها، فتغليفه يعزل ضوءه عن الخلفية */
+  .lamp :global(:is(svg, .glows, [data-flare], .chain)) {
+    translate: var(--shift-x, 0) var(--shift-y, 0);
+  }
+
+  .spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: -1.75rem;
+    opacity: 0;
     pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke-linecap='round'%3E%3Cellipse cx='10' cy='10' rx='5' ry='8.5' stroke='%23b98c3f' stroke-width='2.8'/%3E%3Cpath d='M6.500 5Q4 10 6.500 15' stroke='%23fff0c6'/%3E%3Cpath d='M10 0V5M10 16V22' stroke='%238f6524' stroke-width='3.6' stroke-linecap='butt'/%3E%3C/svg%3E")
-      center bottom / 100% auto repeat-y;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fffbe8 12%, rgb(255 205 100 / 0.85) 30%, rgb(255 170 50 / 0.25) 62%, transparent);
   }
 
   .words {
-    grid-area: words;
-    margin-top: 1rem;
+    position: relative;
+    padding: calc(var(--frame) * 0.66) 20px 1.5rem;
+    pointer-events: none;
+  }
+  .words > * {
+    pointer-events: auto;
   }
 
   h1 {
-    margin-bottom: 0.25rem;
+    width: fit-content;
+    margin-bottom: 0.85rem;
     font-size: max(var(--text-title), 3.5rem);
+    line-height: 1.3;
     color: var(--color-lamp);
-    text-shadow: 0 0 2rem rgb(227 165 78 / 0.3);
+    text-shadow: 0 2px 1.5rem rgb(3 12 28 / 0.9);
   }
-
   .under {
     max-width: 24rem;
     font-size: 1.125rem;
     line-height: 1.8;
+    text-shadow: 0 1px 0.75rem rgb(3 12 28 / 0.95);
   }
   .name {
     white-space: nowrap;
@@ -238,148 +112,100 @@ const outline = 'M0 125V50C0 22.5 22 10 50 0C78 10 100 22.5 100 50V125';
     min-height: 48px;
     padding-inline: 1.5rem;
     border-radius: 4px;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms;
+  }
+  .cta :global(.action:active) {
+    transform: scale(0.96);
   }
   .cta :global(.pray) {
-    border: 1px solid rgb(227 184 108 / 0.6);
-    background: rgb(7 26 48 / 0.82);
+    border: 1px solid rgb(227 184 108 / 0.65);
+    background: rgb(7 26 48 / 0.72);
     text-decoration: none;
   }
   .cta :global(.pray:hover) {
     background: var(--color-night-raised);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .cta :global(.action:hover:not(:active)) {
+      transform: translateY(-2px);
+    }
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 48rem) and (min-aspect-ratio: 1/1) {
     .hero {
-      min-height: min(calc(100svh - 4.25rem), 58rem);
-    }
-    .stage {
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      grid-template-areas: 'words lamp niche';
-      align-content: center;
-      column-gap: 1.5rem;
-      padding-block: 1.5rem 8rem;
-    }
-    .niche {
-      width: min(19.875rem, 36vw);
-      margin-top: 3.5rem;
+      --frame: max(100svh, 38rem);
+      --words-w: min(27rem, 38vw);
+      --words-end: max(20px, (100% - 70rem) / 2 + 20px);
+      --lamp-h: min(42svh, 24vw, 30rem);
+      --lamp-top: calc(var(--frame) * 0.2);
+      --chain: calc(var(--lamp-top) + 1.5rem); /* يبقى متصلًا بالحافة مع إزاحة العمق */
+      height: var(--frame);
     }
     .lamp {
-      --lamp-h: clamp(12rem, min(34vw, 54svh), 32rem);
-      margin-top: 1.5rem;
+      --glow-spread: 120%;
+      right: auto;
+      left: min(
+        var(--frame) * 0.86 - var(--lamp-h) * 0.24,
+        100% - var(--words-end) - var(--words-w) - var(--lamp-h) * 0.48
+      );
     }
     .words {
-      align-self: center;
-      margin-top: 0;
+      position: absolute;
+      right: var(--words-end);
+      bottom: 13%;
+      width: var(--words-w);
+      padding: 0;
+    }
+    h1 {
+      font-size: min(var(--text-title), 7.5vw);
     }
     .under {
       font-size: 1.25rem;
     }
   }
 
-  @media (min-width: 64rem) {
-    .hero {
-      background:
-        radial-gradient(34% 62% at 47% 42%, rgb(255 170 40 / 0.2), transparent 75%),
-        radial-gradient(60% 80% at 42% 48%, rgb(255 160 40 / 0.09), transparent 75%),
-        var(--color-night);
-      background-blend-mode: screen;
-    }
-    .halo {
-      inset: -18% -34% -12% -20px;
-    }
-    .stage {
-      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) auto;
-    }
-    h1 {
-      font-size: var(--text-title);
-    }
+  /* ---- الافتتاحية (2.2s): أضواء الحرم موجةً من اليسار، ثم الفانوس، ثم العنوان بقلم من اليمين ---- */
+  .hero[data-intro='play'] :global(.wave) {
+    animation: hero-wave 1.3s 0.15s cubic-bezier(0.45, 0, 0.4, 1) both;
   }
-
-  @media (min-width: 80rem) {
-    .stage {
-      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr) auto;
-    }
+  .hero[data-intro='play'] :global(.light) {
+    animation: hero-catch 0.8s calc(0.2s + var(--at) * 11ms) ease-out both;
   }
-
-  /* قبل أن تبدأ الافتتاحية. لو لم يعمل الـscript تظهر وحدها */
-  .hero[data-intro='pending'] .halo {
-    opacity: 0;
-    animation: intro-show 0.01s 2.5s forwards;
+  .hero[data-intro='play'] h1 {
+    mask: linear-gradient(to right, rgb(0 0 0 / 0.25) 40%, #000 60%) 0 0 / 250% 100% no-repeat;
+    animation: hero-write 0.9s 1.3s cubic-bezier(0.3, 0, 0.3, 1) both;
   }
-  .hero[data-intro='pending'] h1 {
-    opacity: 0.4;
-    animation: intro-show 0.01s 2.5s forwards;
-  }
-  @keyframes intro-show {
-    to {
+  @keyframes hero-wave {
+    from {
       opacity: 1;
+      transform: translateX(-28%);
+    }
+    99% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(72%);
+    }
+  }
+  @keyframes hero-catch {
+    30% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes hero-write {
+    to {
+      mask-position: 100% 0;
     }
   }
 </style>
 
 <script>
-  import '@/lib/lamp-light';
-
-  class HomeHero extends HTMLElement {
-    #listeners = new AbortController();
-    #running: Animation[] = [];
-
-    connectedCallback(): void {
-      this.#listeners = new AbortController();
-      this.querySelector('[data-pray]')?.addEventListener('click', (event) => this.#pray(event as MouseEvent), {
-        signal: this.#listeners.signal,
-      });
-      this.#open();
-    }
-
-    disconnectedCallback(): void {
-      this.#listeners.abort();
-      this.#running.forEach((animation) => animation.cancel());
-    }
-
-    /** الفانوس، ثم الضوء حول الصورة، ثم العنوان (1400ms). */
-    #open(): void {
-      const lamp = this.querySelector('lamp-light')!;
-      // بعد تنقل ClientRouter يتصل هذا العنصر قبل ترقية ابنه
-      customElements.upgrade(lamp);
-      void lamp.ignite();
-      // ignite تضبط الحالة فورًا لو ستُعرض الحركة
-      if (lamp.dataset.state === 'igniting') {
-        const step = (selector: string, from: number, delay: number, duration: number) => {
-          const animation = this.querySelector(selector)?.animate([{ opacity: from }, { opacity: 1 }], {
-            delay,
-            duration,
-            easing: 'ease-out',
-            fill: 'backwards',
-          });
-          if (animation) this.#running.push(animation);
-        };
-        step('[data-halo]', 0, 450, 600);
-        step('[data-title]', 0.4, 850, 550);
-      }
-      delete this.dataset.intro;
-    }
-
-    #pray(event: MouseEvent): void {
-      const target = document.getElementById('dua');
-      if (!target || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.querySelector('lamp-light')?.bloom();
-      history.replaceState(history.state, '', '#dua');
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-      if (still) return;
-      target.querySelector('[data-arrival]')?.animate(
-        [
-          { opacity: 0, transform: 'scale(0.6)' },
-          { opacity: 1, transform: 'scale(1)' },
-          { opacity: 0, transform: 'scale(1.1)' },
-        ],
-        { duration: 500, easing: 'ease-out' },
-      );
-    }
-  }
-
-  if (!customElements.get('home-hero')) customElements.define('home-hero', HomeHero);
+  import './hero/motion';
 </script>

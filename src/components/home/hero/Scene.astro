@@ -1,0 +1,169 @@
+---
+// المشهد: طبقتان من الصورة الأصلية (1109×1419) بنفس الارتفاع والمحاذاة.
+// الخلفية 2700×1419 وأول 1109 منها هو مكان الصورة نفسه. لا شيء يُرسم فوق الشخص إلا التلاشي السفلي.
+// الـslot يُرسم خلف الشخص: الفانوس وضوؤه لا يصلان إلى الصورة.
+import { getImage, Picture } from 'astro:assets';
+import plate from '../../../../assets/photos/haram-plate.webp';
+import person from '../../../../assets/photos/dr-amal-person.png';
+import { LIGHTS } from './lights';
+
+const FORMATS = ['avif', 'webp'] as const;
+const PHONE = '(max-width: 40rem) and (orientation: portrait)';
+const srcset = (media: string | undefined, sizes: string, widths: number[], crop: boolean) =>
+  Promise.all(
+    FORMATS.map(async (format) => {
+      const images = await Promise.all(
+        widths.map((width) =>
+          getImage({
+            src: plate,
+            format,
+            width,
+            height: Math.round((width * 1419) / (crop ? 1109 : 2700)),
+            quality: 55,
+            ...(crop ? { fit: 'cover' as const, position: 'left' } : {}),
+          }),
+        ),
+      );
+      return { media, sizes, type: `image/${format}`, srcset: images.map((image, i) => `${image.src} ${widths[i]}w`).join(', ') };
+    }),
+  );
+
+const sources = [
+  ...(await srcset(PHONE, '100vw', [640, 780, 1109], true)),
+  ...(await srcset(undefined, '(min-aspect-ratio: 1/1) 191vh, 1400px', [1350, 1900, 2700], false)),
+];
+const fallback = await getImage({ src: plate, format: 'webp', width: 1350, quality: 55 });
+---
+
+<div class="scene">
+  <div class="plate" data-plate>
+    <picture>
+      {sources.map((source) => <source {...source} />)}
+      <img src={fallback.src} alt="" loading="eager" decoding="async" />
+    </picture>
+    <span class="wave" aria-hidden="true"></span>
+    <span class="lights" aria-hidden="true">
+      {LIGHTS.map(([x, y, size]) => (
+        <span class="light" data-light style={`left:${x}%;top:${y}%;--size:${size};--at:${x}`} />
+      ))}
+    </span>
+  </div>
+  <span class="veil" aria-hidden="true"></span>
+  <slot />
+  <div class="person" data-person>
+    <Picture
+      src={person}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[480, 780, 900, 1109]}
+      sizes="(min-aspect-ratio: 1/1) 80vh, 100vw"
+      quality={90}
+      alt="الدكتورة أمل العوضي الديب"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <span class="floor" aria-hidden="true"></span>
+</div>
+
+<style>
+  /* بلا z-index: كل الطبقات في سياق الـhero ليمتزج ضوء الفانوس بالخلفية */
+  .plate,
+  .person {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: var(--frame);
+    pointer-events: none;
+  }
+  /* ltr: في RTL تلتصق النسخة المقصوصة بيمين الصندوق وتخرج من الشاشة */
+  .plate {
+    width: calc(var(--frame) * 2700 / 1419);
+    direction: ltr;
+  }
+  .plate img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 40rem) and (orientation: portrait) {
+    .plate img {
+      width: calc(100% * 1109 / 2700);
+    }
+  }
+  .person {
+    width: calc(var(--frame) * 1109 / 1419);
+  }
+  .person :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* أضواء الحرم: مطفأة في السكون لأن الصورة تحملها */
+  .lights {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+  }
+  .light {
+    position: absolute;
+    width: calc(var(--frame) * var(--size) / 100);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0;
+    background: radial-gradient(closest-side, #fff8e0, rgb(255 214 130 / 0.75) 22%, rgb(255 180 70 / 0.22) 55%, transparent);
+  }
+
+  .wave {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 140%;
+    opacity: 0;
+    background: linear-gradient(to right, transparent, rgb(3 12 28 / 0.8) 28%);
+  }
+
+  /* تعتيم خلف الشخص فقط وبقدر ما يحتاجه النص: شريط للتنقل وبقعة خلف العنوان */
+  .veil {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--frame);
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(7 26 48 / 0.82), rgb(7 26 48 / 0.68) 3.75rem, transparent 6.5rem),
+      radial-gradient(ellipse 90% 34% at 72% 82%, rgb(7 26 48 / 0.85) 45%, transparent),
+      linear-gradient(transparent 80%, var(--color-night) 99%);
+  }
+
+  /* التلاشي إلى الليل: الوحيد فوق الشخص، في آخر 12% */
+  .floor {
+    position: absolute;
+    left: 0;
+    top: calc(var(--frame) * 0.88);
+    width: 100%;
+    height: calc(var(--frame) * 0.12 + 1px);
+    pointer-events: none;
+    background: linear-gradient(transparent, rgb(7 26 48 / 0.6) 50%, var(--color-night) 95%);
+  }
+
+  @media (min-width: 48rem) and (min-aspect-ratio: 1/1) {
+    .veil {
+      background:
+        linear-gradient(rgb(7 26 48 / 0.85), rgb(7 26 48 / 0.73) 4.5rem, transparent 7.5rem),
+        radial-gradient(
+          ellipse calc(var(--words-w) * 1.15) 19rem at calc(100% - var(--words-end) - var(--words-w) * 0.45)
+            calc(87% - 7.5rem),
+          rgb(7 26 48 / 0.9) 45%,
+          rgb(7 26 48 / 0.55) 72%,
+          transparent
+        );
+    }
+  }
+  /* شاشة أعرض من الخلفية: تذوب حافتها اليمنى في الليل */
+  @media (min-aspect-ratio: 19/10) {
+    .plate {
+      mask-image: linear-gradient(to right, #000 82%, transparent);
+    }
+  }
+</style>
