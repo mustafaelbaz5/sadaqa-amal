@@ -110,7 +110,7 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
 
   .words {
     position: relative;
-    margin-top: min(var(--top) + var(--frame) * 0.79, 100svh - var(--words-h));
+    margin-top: min(var(--top) + var(--frame) * 0.79, 100svh - var(--words-h) - var(--player-h, 0px));
     padding: 0 20px 1.5rem;
     pointer-events: none;
   }
@@ -251,6 +251,31 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     }
   }
 
+  /* المشغّل ظاهر: كلمات أضيق حتى تبقى الأزرار فوقه بلا اقتراب من الوجه */
+  @media (max-width: 47.99rem) and (orientation: portrait) {
+    :global(html[data-player]) .hero {
+      --words-h: 14.25rem;
+    }
+    :global(html[data-player]) h1 {
+      margin-bottom: 0;
+      font-size: 3rem;
+    }
+    :global(html[data-player]) .under {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    :global(html[data-player]) .name-line {
+      font-size: 2rem;
+      line-height: 1.4;
+    }
+    :global(html[data-player]) .cta {
+      margin-top: 0.75rem;
+    }
+    :global(html[data-player]) .words {
+      padding-bottom: 1rem;
+    }
+  }
+
   /* جنبًا إلى جنب: الشاشة العريضة، والموبايل بالعرض */
   @media (min-width: 48rem) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 32rem) {
     .hero {
@@ -277,7 +302,7 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     .words {
       position: absolute;
       right: var(--words-end);
-      bottom: 12%;
+      bottom: max(12%, var(--player-h, 0px) + 1rem);
       width: var(--words-w);
       margin: 0;
       padding: 0;
