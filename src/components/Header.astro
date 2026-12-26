@@ -33,6 +33,7 @@ const current = (href: string) => {
               <span class="group-title">{item.label}</span>
               <button type="button" class:list={['group-toggle', { active: item.children.some((c) => current(c.href)) }]} data-group-toggle aria-expanded="false" aria-controls={`nav-group-${i}`}>
                 {item.label}
+                <span class="mark" aria-hidden="true"></span>
               </button>
               <ul id={`nav-group-${i}`} class="sub">
                 {item.children.map((child) => (
@@ -41,7 +42,7 @@ const current = (href: string) => {
               </ul>
             </li>
           ) : (
-            <li><a href={item.href} aria-current={current(item.href)}>{item.label}</a></li>
+            <li><a href={item.href} aria-current={current(item.href)}>{item.label}<span class="mark" aria-hidden="true"></span></a></li>
           ),
         )}
       </ul>
@@ -178,6 +179,15 @@ const current = (href: string) => {
     color: var(--accent);
     font-size: 0.875rem;
   }
+  /* خط تحت الصفحة الحالية على الشاشة العريضة */
+  .mark {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 4px;
+    height: 1.5px;
+    background: var(--accent);
+  }
   .group-toggle {
     display: none;
     justify-content: center;
@@ -204,8 +214,15 @@ const current = (href: string) => {
       gap: 1.75rem;
       padding: 0;
     }
-    .group {
+    .group,
+    .items > li > a,
+    .group-toggle {
       position: relative;
+    }
+    .items > li > a[aria-current] .mark,
+    .group-toggle.active .mark {
+      display: block;
+      view-transition-name: nav-mark;
     }
     .group-title {
       display: none;

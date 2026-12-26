@@ -29,4 +29,8 @@ import Base from '@/layouts/Base.astro';
     content-visibility: auto;
     contain-intrinsic-size: auto 3000px;
   }
+  /* بعد تنقل أو رجوع: الارتفاع الحقيقي حتى يعود موضع التمرير مضبوطًا بلا قفز */
+  :global(html.swapped) .below {
+    content-visibility: visible;
+  }
 </style>

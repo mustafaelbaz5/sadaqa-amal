@@ -28,6 +28,12 @@ const Tag = 'href' in attrs ? 'a' : 'button';
     min-width: 44px;
     cursor: pointer;
     text-underline-offset: 0.4em;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms;
+  }
+  .action:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .primary {
     padding-inline: 1.5rem;
@@ -35,7 +41,6 @@ const Tag = 'href' in attrs ? 'a' : 'button';
     background: var(--color-lamp);
     color: var(--color-night);
     font-weight: 600;
-    transition: background-color 150ms;
   }
   .primary:hover {
     background: #efca86;
