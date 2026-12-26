@@ -1,5 +1,6 @@
 ---
 import Action from '@/components/Action.astro';
+import ConfirmAction from '@/components/ConfirmAction.astro';
 import { duasDeceased } from '@/lib/content';
 
 const dua = duasDeceased.feminine.find((item) => item.id === duasDeceased.primary)!;
@@ -28,15 +29,7 @@ const confirmable = [
 
       <div class="actions">
         <Action tone="ivory" aria-expanded="false" aria-controls="dua-original" data-toggle>النص الأصلي</Action>
-        {confirmable.map(({ hook, label }) => (
-          <Action tone="ivory" {...{ [hook]: true }}>
-            <span class="label">{label}</span>
-            <span class="done">
-              <svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 12.5l5 5L20 6.5" /></svg>
-              تم النسخ
-            </span>
-          </Action>
-        ))}
+        {confirmable.map(({ hook, label }) => <ConfirmAction tone="ivory" label={label} {...{ [hook]: true }} />)}
       </div>
       <p class="sr-only" aria-live="polite" data-status></p>
 
@@ -170,23 +163,6 @@ const confirmable = [
     font-weight: 600;
     transition: background-color 150ms;
   }
-  /* الحالتان في خانة واحدة: عرض الزر هو الأوسع ولا يتغير */
-  .actions .label,
-  .done {
-    grid-area: 1 / 1;
-  }
-  .done {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    visibility: hidden;
-    white-space: nowrap;
-  }
-  .actions :global([data-copy]),
-  .actions :global([data-share]) {
-    display: inline-grid;
-    place-items: center;
-  }
   /* 320px: الأزرار الثلاثة في صف واحد */
   @media (max-width: 22.5rem) {
     .actions {
@@ -199,29 +175,6 @@ const confirmable = [
       padding-inline: 0.25rem;
       font-size: 0.8125rem;
     }
-  }
-  .check {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .check path {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 320ms ease-out;
-  }
-  .actions :global([data-done]) .label {
-    visibility: hidden;
-  }
-  .actions :global([data-done]) .done {
-    visibility: visible;
-  }
-  .actions :global([data-done]) .check path {
-    stroke-dashoffset: 0;
   }
   .actions :global(.action:hover),
   .actions :global(.action[aria-expanded='true']) {

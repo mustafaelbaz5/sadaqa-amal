@@ -1,3 +1,6 @@
+/** عنوان مشاركة النظام: اسم الموقع من docs/05. */
+export const SHARE_TITLE = 'صدقة جارية — الدكتورة أمل العوضي الديب';
+
 export type CopyResult = 'copied' | 'failed';
 export type ShareResult = 'shared' | 'cancelled' | CopyResult;
 
