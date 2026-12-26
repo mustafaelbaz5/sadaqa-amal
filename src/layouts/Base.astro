@@ -14,6 +14,8 @@ interface Props {
   tone?: 'night' | 'ivory';
   /** شريط التنقل شفاف فوق أول سكشن. */
   overlayHeader?: boolean;
+  /** خارج فهارس البحث، وبلا عنوان ثابت (صفحة 404). */
+  noindex?: boolean;
 }
 
 const {
@@ -22,7 +24,14 @@ const {
   quran = false,
   tone = 'night',
   overlayHeader = false,
+  noindex = false,
 } = Astro.props;
+
+// معاينة الرابط. العناوين المطلقة لا تُكتب إلا ودومين الموقع معروف (SITE_URL)
+const SITE_NAME = 'صدقة جارية — الدكتورة أمل العوضي الديب';
+const url = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : null;
+const image = Astro.site && new URL('/og.jpg', Astro.site).href;
+const IMAGE_ALT = 'الدكتورة أمل العوضي الديب';
 
 // المحتوى يذوب مع إزاحة 12px (docs/09): يخرج 120ms ويدخل 260ms. keyframes في global.css.
 // التقدم في RTL يأتي من اليسار، والرجوع يعكسه. الرأس له اسم مستقل فلا يتحرك معه.
@@ -47,8 +56,31 @@ const page = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {url && (
+      <>
+        <link rel="canonical" href={url} />
+        <meta property="og:url" content={url} />
+      </>
+    )}
+    {image && (
+      <>
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={IMAGE_ALT} />
+        <meta name="twitter:image" content={image} />
+      </>
+    )}
     <meta name="theme-color" content={tone === 'night' ? '#071A30' : '#F6EBDA'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {quran && (
       <>
         <link rel="preconnect" href={new URL(QURAN_FONT_URL).origin} crossorigin />

@@ -30,3 +30,5 @@ npm test
 | `cook/` | brief التصميم واللقطات المطلوبة |
 
 فحص المحتوى: `node scripts/check-content.mjs`
+
+صورة معاينة الرابط وأيقونة الآيفون (`public/`): `node scripts/build-og.mjs` بعد أي تغيير في صور الـhero أو نصها.
