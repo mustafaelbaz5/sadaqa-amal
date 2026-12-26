@@ -170,6 +170,45 @@ await close(p);
   await close(p);
 }
 
+// ---------- الرجوع يعيد عدد النتائج وموضع التمرير ----------
+for (const [label, before] of [['', undefined], ['locked storage: ', lockStorage]]) {
+  p = await open(390, { before });
+  const shown = () => p.$$eval('a.ayah', (a) => a.length);
+  const restored = async (name, top) => {
+    await p.waitForFunction(() => document.querySelectorAll('a.ayah').length >= 40);
+    await wait(800);
+    const seen = [await shown(), Math.round(await p.evaluate(() => scrollY))];
+    ok(`${label}${name} restores 40 results and the scroll position`, seen[0] === 40 && Math.abs(seen[1] - top) <= 4, `${seen} expected 40,${top}`);
+  };
+  await search('الرحمن');
+  await p.click('[data-more]');
+  await p.waitForFunction(() => document.querySelectorAll('a.ayah').length === 40);
+  const leave = async () => {
+    await p.$$eval('a.ayah', (a) => a[30].scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await wait(300);
+    const top = Math.round(await p.evaluate(() => scrollY));
+    await p.$$eval('a.ayah', (a) => a[30].click());
+    await p.waitForSelector('[data-selected]');
+    return top;
+  };
+  let top = await leave();
+  await p.evaluate(() => history.back());
+  await restored('in-site back', top);
+
+  await p.reload({ waitUntil: 'networkidle0' });
+  await restored('reload', top);
+
+  // تحميل كامل ثم رجوع
+  await p.goto(`${origin}/quran/1`, { waitUntil: 'networkidle0' });
+  await p.goBack({ waitUntil: 'networkidle0' });
+  await restored('back from a full load', top);
+
+  await search('الله');
+  ok(`${label}a new query starts at 20 again`, (await shown()) === 20);
+  ok(`${label}no errors while restoring`, !p.errors.length, p.errors.join(' | '));
+  await close(p);
+}
+
 // ---------- المدخلان ----------
 {
   p = await open(390, {

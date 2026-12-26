@@ -22,6 +22,13 @@ async function inSlices<T>(work: Generator<void, T>, stale: () => boolean): Prom
   }
 }
 
+/** ما يُعاد عند الرجوع، محفوظًا في history.state لمدخل الصفحة نفسه (يعمل والتخزين مقفول) */
+interface Place {
+  q: string;
+  shown: number;
+  y: number;
+}
+
 interface Surah {
   name: string;
   short: string;
@@ -35,6 +42,9 @@ class QuranSearch extends HTMLElement {
   /** يتغير مع كل بحث، فتُهمل نتيجة وصلت متأخرة */
   #run = 0;
   #timer = 0;
+  /** موضع ينتظر ظهور النتائج */
+  #restore: Place | null = null;
+  #listening = new AbortController();
 
   connectedCallback() {
     this.#input = this.querySelector('[data-input]')!;
@@ -45,6 +55,7 @@ class QuranSearch extends HTMLElement {
 
     this.#input.onfocus = () => void loadIndex().catch(() => {});
     this.#input.oninput = () => {
+      this.#restore = null;
       clearTimeout(this.#timer);
       this.#timer = window.setTimeout(() => this.#search(), DELAY_MS);
     };
@@ -52,16 +63,29 @@ class QuranSearch extends HTMLElement {
       const target = event.target as Element;
       if (target.closest('[data-retry]')) void this.#search();
       if (target.closest('[data-more]')) void this.#more(true);
+      if (target.closest('a')) this.#save();
     };
+    this.#listening = new AbortController();
+    for (const type of ['scrollend', 'pagehide'])
+      addEventListener(type, () => this.#save(), { signal: this.#listening.signal });
 
-    // الرجوع من نتيجة يعيد البحث نفسه
+    // الرجوع من نتيجة يعيد البحث نفسه، بعدد ما ظهر وموضع التمرير. يُقرأ هنا قبل أي تمرير يكتب فوقه
+    this.#restore = history.state?.search ?? null;
     this.#input.value = new URLSearchParams(location.search).get(PARAM) ?? '';
     if (this.#input.value) void this.#search();
   }
 
   disconnectedCallback() {
     clearTimeout(this.#timer);
+    this.#listening.abort();
     this.#run++;
+  }
+
+  #save() {
+    const q = this.#input.value.trim();
+    // عند الرجوع يتغير العنوان قبل تبديل الصفحة: لا نكتب فوق مدخل غير مدخلنا
+    if (this.#restore || !q || new URLSearchParams(location.search).get(PARAM) !== q) return;
+    history.replaceState({ ...history.state, search: { q, shown: this.#shown, y: scrollY } satisfies Place }, '');
   }
 
   #state(state: 'loading' | 'empty' | 'failed' | null) {
@@ -107,12 +131,24 @@ class QuranSearch extends HTMLElement {
       this.#state(surahs.length || hits.length ? null : 'empty');
       const summary = [surahs.length && `سور ${surahs.length}`, hits.length && `آيات ${hits.length}`];
       this.querySelector('[data-summary]')!.textContent = summary.filter(Boolean).join('، ');
-      await this.#more(false);
+      const place = this.#restore?.q === query ? this.#restore : null;
+      await this.#more(false, Math.max(PAGE, place?.shown ?? 0));
+      // لو تعذرت الآيات يبقى الموضع حتى تنجح الإعادة
+      if (run !== this.#run || (hits.length && !this.#shown)) return;
+      this.#restore = null;
+      if (place) await this.#scrollBack(place.y, run);
     } catch {
       if (run === this.#run) this.#state('failed');
     } finally {
       clearTimeout(slow);
     }
+  }
+
+  /** بعد رسم النتائج ووصول خطوطها، وبعد تمرير ClientRouter الذي سبقها على صفحة أقصر */
+  async #scrollBack(top: number, run: number) {
+    await new Promise(requestAnimationFrame);
+    await document.fonts.ready;
+    if (run === this.#run) scrollTo({ top, behavior: 'instant' });
   }
 
   #clone(template: string) {
@@ -134,11 +170,11 @@ class QuranSearch extends HTMLElement {
   }
 
   /** يضيف الدفعة التالية من الآيات بنصها الأصلي. */
-  async #more(focus: boolean) {
+  async #more(focus: boolean, count = PAGE) {
     const run = this.#run;
     const section = this.querySelector<HTMLElement>('[data-ayah-results]')!;
     const button = section.querySelector<HTMLButtonElement>('[data-more]')!;
-    const next = this.#hits.slice(this.#shown, this.#shown + PAGE);
+    const next = this.#hits.slice(this.#shown, this.#shown + count);
     if (!next.length || button.disabled) return;
 
     button.disabled = true;
@@ -159,6 +195,7 @@ class QuranSearch extends HTMLElement {
       section.querySelector('[data-total]')!.textContent = String(this.#hits.length);
       button.hidden = this.#shown >= this.#hits.length;
       this.#state(null);
+      this.#save();
       if (focus) items[0].querySelector('a')!.focus();
     } catch {
       if (run === this.#run) this.#state('failed');
