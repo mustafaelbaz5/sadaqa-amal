@@ -51,7 +51,7 @@ const rows = [
   .sweep span {
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 30%, rgb(227 184 108 / 0.26) 50%, transparent 70%);
+    background: radial-gradient(ellipse 38% 50%, rgb(227 184 108 / 0.3), transparent);
     transform: translateX(100%);
     animation: sweep 9s ease-in-out infinite;
   }
@@ -100,7 +100,7 @@ const rows = [
   .text {
     justify-self: end;
     text-align: end;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--color-bronze);
   }
