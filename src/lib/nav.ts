@@ -1,5 +1,7 @@
 // التنقل كما في docs/05 والمسارات كما في docs/03
-export const nav = [
+import { hasMemories } from './memories';
+
+const items = [
   { label: 'الرئيسية', href: '/' },
   {
     label: 'القرآن',
@@ -22,3 +24,5 @@ export const nav = [
   { label: 'الذكريات', href: '/memories' },
   { label: 'أبواب الخير', href: '/charity' },
 ] as const;
+
+export const nav = items.filter((item) => hasMemories || !('href' in item && item.href === '/memories'));

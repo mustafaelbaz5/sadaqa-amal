@@ -1,6 +1,8 @@
 ---
+import { hasMemories } from '@/lib/memories';
+
 // رموز بخط واحد، لكل قسم رمزه. pathLength=1 ليرسم الرمز نفسه.
-const rows = [
+const allRows = [
   // موجات صوت
   { title: 'التلاوات', text: 'بأصوات كبار القراء', href: '/listen', icon: 'M5 13v6M10 8v16M16 4v24M22 9v14M27 13v6' },
   // مذياع وهوائي
@@ -16,6 +18,7 @@ const rows = [
   // باب بعقد مفتوح
   { title: 'أبواب الخير', text: 'جهات للصدقة', href: '/charity', icon: 'M6 28V13C6 8 11 5 16 3C21 5 26 8 26 13V28M3 28H29M11 28V15L19 12V28' },
 ];
+const rows = allRows.filter((row) => hasMemories || row.href !== '/memories');
 ---
 
 <div class="rows" data-ambient>
