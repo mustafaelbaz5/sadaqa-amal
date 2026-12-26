@@ -12,13 +12,13 @@ const confirmable = [
 ---
 
 <home-dua>
-  <section id="dua" class="dua" tabindex="-1" aria-labelledby="dua-title">
+  <section id="dua" class="dua" tabindex="-1" aria-labelledby="dua-title" data-ambient>
     <svg class="crown" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path class="fill" d="M0 10V9C22 9 40 6 50 0C60 6 78 9 100 9V10Z" />
       <path class="edge" d="M0 9C22 9 40 6 50 0C60 6 78 9 100 9" />
     </svg>
     <span class="warm-clip" aria-hidden="true"><span class="warm" data-warm></span></span>
-    <span class="glow" aria-hidden="true"></span>
+    <span class="glow breath" aria-hidden="true"></span>
     <span class="glow arrival" data-arrival aria-hidden="true"></span>
 
     <div class="page-container column">
@@ -89,6 +89,17 @@ const confirmable = [
     transform-origin: 50% 0;
     pointer-events: none;
     background: radial-gradient(closest-side, rgb(227 184 108 / 0.36), rgb(227 184 108 / 0.13) 55%, transparent);
+  }
+  /* توهج دافئ يتنفس خلف العنوان */
+  .breath {
+    animation: breathe 7s ease-in-out infinite;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.5), rgb(227 184 108 / 0.18) 55%, transparent);
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+      transform: scale(0.88);
+    }
   }
   .arrival {
     opacity: 0;
@@ -174,6 +185,19 @@ const confirmable = [
   .actions :global([data-share]) {
     display: inline-grid;
     place-items: center;
+  }
+  /* 320px: الأزرار الثلاثة في صف واحد */
+  @media (max-width: 22.5rem) {
+    .actions {
+      gap: 0.375rem;
+    }
+    .actions :global(.action) {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+      padding-inline: 0.25rem;
+      font-size: 0.8125rem;
+    }
   }
   .check {
     width: 1rem;

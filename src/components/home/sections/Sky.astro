@@ -9,39 +9,61 @@ const stars = [
 ];
 ---
 
-<sky-card>
+<sky-card data-ambient>
   <a href="/adhkar">
     {/* أفق المدينة: قبتان ومئذنة */}
     <svg class="horizon" viewBox="0 0 200 90" aria-hidden="true" focusable="false">
       <path d="M0 90V62H20V50C20 41 27 38 32 32C37 38 44 41 44 50V58H58V18L62 6L66 18V58H84V46C84 26 104 22 112 10C120 22 140 26 140 46V62H158V52C158 44 166 42 170 36C174 42 182 44 182 52V66H200V90Z" />
     </svg>
-    <svg class="scene" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="sky-glow">
-          <stop offset="0.3" stop-opacity="1" />
-          <stop offset="0.6" stop-opacity="0.45" />
-          <stop offset="1" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <path class="path" d="M16 122A84 84 0 0 1 184 122" />
-      <g class="stars">
+    <span class="weather" aria-hidden="true">
+      {[1, 2].map((n) => (
+        <span class={`drift cloud cloud-${n}`}>
+          <svg viewBox="0 0 64 28" focusable="false">
+            <path d="M12 27C5 27 1 23 1 19S5 12 11 12C13 5 19 1 26 1S39 5 41 11C43 9 46 8 49 9C54 10 56 13 56 16C61 16 63 19 63 22S60 27 55 27Z" />
+          </svg>
+        </span>
+      ))}
+      <span class="drift birds">
+        <svg viewBox="0 0 48 24" focusable="false">
+          <path d="M2 9q5-5 8 0q3-5 8 0M20 18q4-4 6.5 0q2.5-4 6.5 0M32 6q3.500-3.500 5.500 0q2-3.500 5.500 0" />
+        </svg>
+      </span>
+    </span>
+    <span class="scene" aria-hidden="true">
+      <svg viewBox="0 0 200 150" focusable="false">
+        <path class="path" d="M16 122A84 84 0 0 1 184 122" />
+      </svg>
+      <span class="stars">
         {stars.map(([x, y, s]) => (
-          <path transform={`translate(${x} ${y}) scale(${s})`} d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" />
+          <span class="star" style={`left:${(x - 7 * s) / 2}%;top:${(y - 7 * s) / 1.5}%;width:${7 * s}%`}>
+            <svg viewBox="-7 -7 14 14" focusable="false">
+              <path d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z" />
+            </svg>
+          </span>
         ))}
-      </g>
-      <g class="orbit">
-        <g transform="translate(100 38)">
-          <g class="upright">
-            <circle class="halo" r="32" fill="url(#sky-glow)" />
-            <g class="sun">
-              <circle r="13" />
-              <path d="M0-19v-6M0 19v6M-19 0h-6M19 0h6M-13.5-13.5l-4.5-4.5M13.5 13.5l4.5 4.5M-13.5 13.5l-4.5 4.5M13.5-13.5l4.5-4.5" />
-            </g>
+      </span>
+      <span class="orbit">
+        <span class="body">
+          <svg class="halo" viewBox="-32 -32 64 64" focusable="false">
+            <defs>
+              <radialGradient id="sky-glow">
+                <stop offset="0.3" stop-opacity="1" />
+                <stop offset="0.6" stop-opacity="0.45" />
+                <stop offset="1" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle r="32" fill="url(#sky-glow)" />
+          </svg>
+          <svg class="rays" viewBox="-32 -32 64 64" focusable="false">
+            <path d="M0-19v-6M0 19v6M-19 0h-6M19 0h6M-13.5-13.5l-4.5-4.5M13.5 13.5l4.5 4.5M-13.5 13.5l-4.5 4.5M13.5-13.5l4.5-4.5" />
+          </svg>
+          <svg viewBox="-32 -32 64 64" focusable="false">
+            <circle class="sun" r="13" />
             <path class="moon" d="M5-16A16 16 0 1 0 16 9A14 14 0 0 1 5-16Z" />
-          </g>
-        </g>
-      </g>
-    </svg>
+          </svg>
+        </span>
+      </span>
+    </span>
     <span class="words">
       <span class="title">الأذكار</span>
       <span class="text">أذكار يومك بعدّاد</span>
@@ -80,7 +102,20 @@ const stars = [
     position: relative;
     display: block;
     width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+  svg {
+    display: block;
+    width: 100%;
     fill: none;
+  }
+  .scene > svg,
+  .orbit,
+  .stars,
+  .body > svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
   }
   .horizon {
     position: absolute;
@@ -102,18 +137,20 @@ const stars = [
     stroke-dasharray: 0 8;
     opacity: 0.7;
   }
-  .orbit,
-  .upright {
-    transform-box: view-box;
-    transition: transform 1100ms cubic-bezier(0.35, 0.1, 0.2, 1);
-  }
+  /* بلا transition على transform: وجوده مع الـanimation يُخرجها من الـcompositor */
   .orbit {
-    transform-origin: 100px 122px;
-    transform: rotate(calc(34deg - 54deg * var(--t)));
+    display: block;
+    transform-origin: 50% 81.333%;
+    transform: rotate(-20deg);
   }
-  .upright {
-    transform-origin: 0 0;
-    transform: rotate(calc(-34deg + 54deg * var(--t)));
+  .body {
+    position: absolute;
+    top: 4%;
+    left: 34%;
+    display: block;
+    width: 32%;
+    aspect-ratio: 1;
+    transform: rotate(20deg);
   }
   #sky-glow stop {
     stop-color: var(--color-ivory);
@@ -122,11 +159,15 @@ const stars = [
     opacity: calc(0.7 + 0.3 * var(--t));
     transition: opacity 1100ms;
   }
+  .rays {
+    stroke: var(--body);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
   .sun {
     fill: var(--color-ivory);
     stroke: var(--body);
     stroke-width: 2;
-    stroke-linecap: round;
   }
   .moon {
     display: none;
@@ -134,14 +175,70 @@ const stars = [
   }
   .stars {
     display: none;
-    fill: var(--color-ivory);
     opacity: calc(0.45 + 0.55 * var(--t));
     transition: opacity 1100ms;
+  }
+  .star {
+    position: absolute;
+    display: block;
+  }
+  .star path {
+    fill: var(--color-ivory);
+  }
+
+  /* سحابتان وسرب صغير يعبرون وسط النافذة. الوضع الساكن في منتصف الطريق */
+  .weather {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .drift {
+    position: absolute;
+    inset-inline: 0;
+    display: block;
+    direction: ltr;
+  }
+  .drift svg {
+    height: auto;
+  }
+  .cloud path {
+    fill: var(--color-ivory);
+  }
+  .cloud-1 {
+    top: 46%;
+  }
+  .cloud-1 svg {
+    width: 36%;
+    margin-left: 10%;
+  }
+  .cloud-2 {
+    top: 60%;
+    opacity: 0.7;
+  }
+  .cloud-2 svg {
+    width: 26%;
+    margin-left: 62%;
+  }
+  .birds {
+    top: 52%;
+  }
+  .birds svg {
+    width: 30%;
+    margin-left: 52%;
+    stroke: var(--color-bronze);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  sky-card[data-sky='night'] .cloud path {
+    fill: var(--color-mist);
+  }
+  sky-card[data-sky='night'] .cloud {
+    opacity: 0.16;
   }
   sky-card[data-sky='night'] :is(.moon, .stars) {
     display: inline;
   }
-  sky-card[data-sky='night'] .sun {
+  sky-card[data-sky='night'] :is(.sun, .rays, .birds) {
     display: none;
   }
   sky-card[data-sky='night'] #sky-glow stop {
@@ -149,6 +246,70 @@ const stars = [
   }
   sky-card[data-sky='night'] .halo {
     opacity: calc(0.28 + 0.24 * var(--t));
+  }
+
+  /* الحركة الدائمة */
+  sky-card[data-live] .orbit {
+    animation: orbit 22s ease-in-out 1200ms infinite alternate;
+  }
+  sky-card[data-live] .body {
+    animation: upright 22s ease-in-out 1200ms infinite alternate;
+  }
+  .rays {
+    animation: spin 90s linear infinite;
+  }
+  .star {
+    animation: twinkle 3.6s ease-in-out infinite alternate;
+  }
+  .star:nth-child(even) {
+    animation-delay: -3.6s;
+  }
+  .star:nth-child(3n) {
+    animation-duration: 5.2s;
+  }
+  .cloud-1 {
+    animation: cross 46s linear -23s infinite;
+  }
+  .cloud-2 {
+    animation: cross 64s linear -32s infinite;
+  }
+  .birds {
+    animation: cross 26s linear -13s infinite;
+  }
+  @keyframes orbit {
+    from {
+      transform: rotate(-20deg);
+    }
+    to {
+      transform: rotate(26deg);
+    }
+  }
+  @keyframes upright {
+    from {
+      transform: rotate(20deg);
+    }
+    to {
+      transform: rotate(-26deg);
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes twinkle {
+    to {
+      opacity: 0.25;
+    }
+  }
+  /* من اليمين إلى اليسار بعرض النافذة */
+  @keyframes cross {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(-100%);
+    }
   }
   .words {
     position: relative;
@@ -171,11 +332,6 @@ const stars = [
   sky-card[data-live] a {
     --t: 1;
   }
-  @media (hover: hover) {
-    a:hover {
-      --t: 1;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     a {
       --t: 1;
@@ -195,7 +351,7 @@ const stars = [
 </style>
 
 <script>
-  import { onceAtMiddle } from './scene';
+  import { onceSeen } from './scene';
 
   class SkyCard extends HTMLElement {
     #listeners = new AbortController();
@@ -204,11 +360,9 @@ const stars = [
       this.#listeners = new AbortController();
       const { signal } = this.#listeners;
       const link = this.querySelector('a')!;
-      const wake = () => (this.dataset.live = '');
       this.#setSky();
       window.addEventListener('pageshow', () => this.#setSky(), { signal });
-      link.addEventListener('touchstart', wake, { signal, passive: true });
-      onceAtMiddle(link, signal, wake);
+      onceSeen(link, signal, () => (this.dataset.live = ''));
     }
 
     disconnectedCallback(): void {

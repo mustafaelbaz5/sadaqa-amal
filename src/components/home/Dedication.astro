@@ -1,4 +1,4 @@
-<section class="page-container dedication">
+<section class="page-container dedication" data-ambient>
   <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
     <path d="M7 7h18v18H7zM16 3.3L28.7 16L16 28.7L3.3 16Z" />
   </svg>
@@ -24,5 +24,11 @@
     fill: none;
     stroke: var(--color-bronze);
     stroke-width: 1.5;
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
   }
 </style>

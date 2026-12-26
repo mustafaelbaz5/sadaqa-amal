@@ -18,24 +18,51 @@ const rows = [
 ];
 ---
 
-<ul>
-  {rows.map((row) => (
-    <li>
-      <a href={row.href}>
-        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <path pathLength="1" d={row.icon} />
-        </svg>
-        <span class="title">{row.title}</span>
-        <span class="text">{row.text}</span>
-      </a>
-    </li>
-  ))}
-</ul>
+<div class="rows" data-ambient>
+  <ul>
+    {rows.map((row) => (
+      <li>
+        <a href={row.href}>
+          <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path pathLength="1" d={row.icon} />
+          </svg>
+          <span class="title">{row.title}</span>
+          <span class="text">{row.text}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {/* ضوء واحد يمر على القائمة كلها */}
+  <span class="sweep" aria-hidden="true"><span></span></span>
+</div>
 
 <style>
-  ul {
+  .rows {
+    position: relative;
     min-width: 0;
     margin-top: 0.5rem;
+  }
+  .sweep {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .sweep span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgb(227 184 108 / 0.26) 50%, transparent 70%);
+    transform: translateX(100%);
+    animation: sweep 9s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    0% {
+      transform: translateX(100%);
+    }
+    34%,
+    100% {
+      transform: translateX(-100%);
+    }
   }
   li {
     border-bottom: 1px solid rgb(122 83 22 / 0.28);
@@ -146,8 +173,32 @@ const rows = [
       stroke-dashoffset: 0;
     }
   }
-  @media (min-width: 64rem) {
+  /* الشاشة الضيقة والتابلت: الوصف تحت العنوان */
+  @media (max-width: 22.5rem), (min-width: 48rem) and (max-width: 63.999rem) {
+    a {
+      grid-template-columns: 2rem 1fr;
+    }
+    svg {
+      grid-row: span 2;
+    }
+    .text {
+      grid-column: 2;
+      justify-self: start;
+      text-align: start;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.999rem) {
     ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+    li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .rows {
       margin: 0;
       align-self: center;
     }

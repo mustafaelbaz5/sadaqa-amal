@@ -4,9 +4,9 @@ import { fixedTexts } from '@/lib/content';
 const { text, ref } = fixedTexts.hero_ayah;
 ---
 
-<section class="page-container ayah">
+<section class="page-container ayah" data-ambient>
   <p class="font-quran type-quran">{text}</p>
-  <p class="ref">{ref}</p>
+  <p class="ref"><span class="rule" aria-hidden="true"></span>{ref}<span class="rule" aria-hidden="true"></span></p>
 </section>
 
 <style>
@@ -27,11 +27,34 @@ const { text, ref } = fixedTexts.hero_ayah;
     font-size: 0.875rem;
     color: var(--color-lamp);
   }
-  .ref::before,
-  .ref::after {
-    content: '';
+  /* لمعة على الخطين فقط، ولا حركة على النص */
+  .rule {
+    position: relative;
     width: 3.5rem;
     height: 1px;
+    overflow: hidden;
     background: rgb(227 184 108 / 0.45);
+    direction: ltr;
+  }
+  .rule::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 50%;
+    background: linear-gradient(to right, transparent, var(--color-ivory), transparent);
+    transform: translateX(-100%);
+    animation: glint 8s ease-in-out infinite;
+  }
+  .rule:last-child::after {
+    animation-delay: -4s;
+  }
+  @keyframes glint {
+    0% {
+      transform: translateX(200%);
+    }
+    25%,
+    100% {
+      transform: translateX(-100%);
+    }
   }
 </style>

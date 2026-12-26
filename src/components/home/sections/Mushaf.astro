@@ -1,6 +1,7 @@
 ---
 // مصحف مرسوم: الغلاف وثلاث ورقات تدور حول الكعب. لا نص ولا حروف على الصفحات.
-const leaves = [1, 2, 3];
+// الرابعة (flip) تُقلب في loop: تبدأ مطابقة لأعلى ورقة يسارًا وتنتهي مطابقة لأعلى ورقة يمينًا، فلا تظهر قفزة
+const leaves = ['leaf-1', 'leaf-2', 'leaf-3', 'flip'];
 const lines = [40, 54, 68, 82, 96, 110];
 // خاتم ثماني: اتحاد مربعين متساويين أحدهما مدار 45 درجة، محيطًا واحدًا بلا خطوط داخلية
 const RADIUS = 29;
@@ -12,10 +13,11 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
 }).join('L')}Z`;
 ---
 
-<quran-card>
+<quran-card data-ambient>
   <a href="/quran/67">
     <span class="stage" aria-hidden="true">
       <span class="light"></span>
+      <span class="breath"></span>
       <span class="book">
         <span class="board board-left"></span>
         <span class="board board-right"></span>
@@ -25,8 +27,8 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
             {lines.map((y) => <path class="line" d={`M22 ${y}H78`} />)}
           </svg>
         </span>
-        {leaves.map((n) => (
-          <span class={`turn leaf leaf-${n}`}>
+        {leaves.map((leaf) => (
+          <span class={`turn leaf ${leaf}`}>
             {['face', 'face back'].map((face) => (
               <span class={`sheet ${face}`}>
                 <svg viewBox="0 0 100 140" focusable="false">
@@ -73,7 +75,7 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
   a {
     --t: 0;
     --focus-color: var(--color-bronze);
-    --page: 7.25rem;
+    --page: clamp(6.75rem, 34vw, 8.5rem);
     --shift: 0.42;
     display: grid;
     height: 100%;
@@ -131,7 +133,6 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
     height: 70%;
     translate: -50% 0;
     background: radial-gradient(closest-side, rgb(246 235 218 / 0.75), rgb(227 184 108 / 0.3) 45%, transparent);
-    mix-blend-mode: screen;
     opacity: var(--t);
     transform: scaleY(var(--t));
     transform-origin: 50% 100%;
@@ -219,6 +220,47 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
     --z1: 3px;
     --delay: 260ms;
   }
+  /* بعد أن ينتهي الفتح (data-loop): ورقة كل 7 ثوان، وضوء الكعب يتنفس.
+     عنصران خاصان بالـloop بلا transition، فيبقيان على الـcompositor */
+  .flip,
+  .breath {
+    display: none;
+  }
+  quran-card[data-loop] .flip {
+    display: block;
+    transition: none;
+    animation: flip 7s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+  }
+  quran-card[data-loop] .breath {
+    display: block;
+    animation: breathe 9s ease-in-out infinite;
+  }
+  .breath {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(var(--page) * 1.6);
+    height: 62%;
+    translate: -50% 0;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.55), transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @keyframes flip {
+    0%,
+    30% {
+      transform: translateZ(3.5px) rotateY(22deg);
+    }
+    66%,
+    100% {
+      transform: translateZ(4.5px) rotateY(161deg);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.9;
+    }
+  }
   .face {
     position: absolute;
     inset: 0;
@@ -267,26 +309,25 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
   quran-card[data-live] a {
     --t: 1;
   }
-  @media (hover: hover) {
-    a:hover {
-      --t: 1;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     a {
       --t: 1;
     }
+    quran-card[data-loop] :is(.flip, .breath) {
+      display: none;
+    }
   }
 
-  @media (min-width: 64rem) {
+  /* من التابلت: العنوان بجوار المصحف */
+  @media (min-width: 48rem) {
     a {
-      --page: 13rem;
+      --page: 10rem;
       --shift: 0.82;
       grid-template-columns: auto auto;
       justify-content: center;
       column-gap: 1.5rem;
       align-items: center;
-      padding: 3rem 3.5rem 2.25rem;
+      padding: 2rem 2rem 1.5rem;
     }
     .words {
       grid-row: 1;
@@ -299,24 +340,40 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
       width: calc(var(--page) * 2.15);
     }
     .light {
-      width: calc(var(--page) * 5.2);
+      width: calc(var(--page) * 4);
       height: calc(var(--page) * 2.3);
     }
     .title {
-      font-size: 4.25rem;
+      font-size: 3rem;
     }
     .text {
       font-size: 1.125rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    a {
+      --page: 13rem;
+      padding: 3rem 3.5rem 2.25rem;
+    }
+    .light {
+      width: calc(var(--page) * 5.2);
+    }
+    .title {
+      font-size: 4.25rem;
     }
   }
 </style>
 
 <script>
   import { read } from '@/lib/storage';
-  import { onceAtMiddle } from './scene';
+  import { onceSeen } from './scene';
+
+  // مدة فتح المصحف (الانتقال 900ms وتأخير آخر ورقة 260ms)
+  const OPEN_MS = 1400;
 
   class QuranCard extends HTMLElement {
     #listeners = new AbortController();
+    #opening = 0;
 
     connectedCallback(): void {
       this.#listeners = new AbortController();
@@ -324,11 +381,15 @@ const khatam = `M${Array.from({ length: 16 }, (_, i) => {
       const link = this.querySelector('a')!;
       this.#resume();
       window.addEventListener('pageshow', () => this.#resume(), { signal });
-      onceAtMiddle(link, signal, () => (this.dataset.live = ''));
+      onceSeen(link, signal, () => {
+        this.dataset.live = '';
+        this.#opening = window.setTimeout(() => (this.dataset.loop = ''), OPEN_MS);
+      });
     }
 
     disconnectedCallback(): void {
       this.#listeners.abort();
+      clearTimeout(this.#opening);
     }
 
     #resume(): void {

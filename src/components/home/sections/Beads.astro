@@ -4,24 +4,28 @@ import { angleOf, COUNT, FIRST_GAP, pointAt } from './beads';
 const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_GAP)));
 ---
 
-<bead-card>
+<bead-card data-ambient>
   <a href="/tasbeeh">
-    <svg viewBox="0 0 160 200" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="bead-shade" cx="0.36" cy="0.32" r="0.7">
-          <stop offset="0" stop-color="#e3b86c" />
-          <stop offset="0.45" stop-color="#7a5316" />
-          <stop offset="1" stop-color="#3f2a0a" />
-        </radialGradient>
-      </defs>
-      <ellipse class="cord" cx="80" cy="82" rx="58" ry="68" />
-      {beads.map((p) => <circle class="bead" cx={p.x} cy={p.y} r="8.6" />)}
-      {/* الشاهد والشرّابة */}
-      <path class="cord" d="M80 150v20" />
-      <path class="tassel" d="M80 172L72 196M80 172L76 198M80 172V199M80 172L84 198M80 172L88 196" />
-      <circle cx="80" cy="150" r="7" fill="url(#bead-shade)" />
-      <rect x="75.5" y="156" width="9" height="17" rx="4" fill="url(#bead-shade)" />
-    </svg>
+    <span class="string" aria-hidden="true">
+      <svg viewBox="0 0 160 200" focusable="false">
+        <defs>
+          <radialGradient id="bead-shade" cx="0.36" cy="0.32" r="0.7">
+            <stop offset="0" stop-color="#e3b86c" />
+            <stop offset="0.45" stop-color="#7a5316" />
+            <stop offset="1" stop-color="#3f2a0a" />
+          </radialGradient>
+        </defs>
+        <ellipse class="cord" cx="80" cy="82" rx="58" ry="68" />
+        {beads.map((p) => <circle class="bead" cx={p.x} cy={p.y} r="8.6" />)}
+      </svg>
+      {/* الشاهد والشرّابة: رسم منفصل فوق الخيط ليتمايل وحده */}
+      <svg class="drop" viewBox="0 0 160 200" focusable="false">
+        <path class="cord" d="M80 150v20" />
+        <path class="tassel" d="M80 172L72 196M80 172L76 198M80 172V199M80 172L84 198M80 172L88 196" />
+        <circle cx="80" cy="150" r="7" fill="url(#bead-shade)" />
+        <rect x="75.5" y="156" width="9" height="17" rx="4" fill="url(#bead-shade)" />
+      </svg>
+    </span>
     <span class="title">المسبحة</span>
     <span class="text">سبّح في أي وقت</span>
   </a>
@@ -44,11 +48,31 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
     /* السحب الأفقي يحرك الحبات، والرأسي يمرر الصفحة */
     touch-action: pan-y;
   }
+  .string {
+    position: relative;
+    display: block;
+    height: 9.5rem;
+    margin-bottom: 0.5rem;
+  }
   svg {
     display: block;
     width: 100%;
-    height: 9.5rem;
-    margin-bottom: 0.5rem;
+    height: 100%;
+  }
+  .drop {
+    position: absolute;
+    inset: 0;
+    /* نقطة تعليق الشاهد: y=150 من 200 */
+    transform-origin: 50% 75%;
+    animation: sway 5s ease-in-out infinite;
+  }
+  @keyframes sway {
+    25% {
+      transform: rotate(5deg);
+    }
+    75% {
+      transform: rotate(-5deg);
+    }
   }
   .cord {
     fill: none;
@@ -74,13 +98,17 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
     display: block;
     font-size: 0.9375rem;
   }
-  @media (min-width: 64rem) {
+  @media (min-width: 48rem) {
     a {
       padding: 1.5rem;
     }
-    svg {
-      height: auto;
-      max-height: 19rem;
+    .string {
+      height: 13rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .string {
+      height: 19rem;
       margin-block: auto;
     }
   }
@@ -89,9 +117,9 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
 <script>
   import { angleOf, COUNT, FIRST_GAP, pointAt } from './beads';
   import { reducedMotion } from '@/lib/motion';
-  import { onceAtMiddle } from './scene';
 
   const DRAG_STEP = 26;
+  const LOOP_MS = 2500;
 
   class BeadCard extends HTMLElement {
     #listeners = new AbortController();
@@ -100,6 +128,7 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
     #direction = -1;
     #lastX = 0;
     #timers: number[] = [];
+    #loop = 0;
 
     connectedCallback(): void {
       this.#listeners = new AbortController();
@@ -125,12 +154,20 @@ const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_G
         { signal },
       );
       link.addEventListener('focus', () => link.matches(':focus-visible') && this.#run(3), { signal });
-      onceAtMiddle(link, signal, () => this.#run(3));
+      clearInterval(this.#loop);
+      this.#loop = window.setInterval(() => this.#tick(), LOOP_MS);
     }
 
     disconnectedCallback(): void {
       this.#listeners.abort();
       this.#timers.forEach(clearTimeout);
+      clearInterval(this.#loop);
+    }
+
+    /** حبة كل مرة ما دام القسم ظاهرًا والحركة مسموحة. data-visible يضبطه ambient.ts. */
+    #tick(): void {
+      const still = document.documentElement.hasAttribute('data-still') || reducedMotion();
+      if (!still && !document.hidden && this.hasAttribute('data-visible')) this.#slide();
     }
 
     #run(times: number): void {
