@@ -37,7 +37,7 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
       {/* لمعة تعبر العنوان: نافذة تنزاح ونصها ينزاح عكسها، فيبقى النص ثابتًا */}
       <span class="shine" aria-hidden="true"><span data-text={TITLE}></span></span>
     </h1>
-    <p class="under">على روح الدكتورة <span class="name">أمل العوضي الديب،</span> <span class="mercy">رحمها الله</span></p>
+    <p class="under">على روح الدكتورة <span class="name">أمل العوضي الديب، رحمها الله</span></p>
     <div class="cta">
       <Action href="/quran/67" variant="primary">ابدأ القراءة</Action>
       <Action href="#dua" class="pray" data-pray>ادعُ لها</Action>
@@ -132,9 +132,9 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     direction: ltr;
     pointer-events: none;
     text-shadow: none;
-    color: #fff5d6;
+    color: #ffe2a3;
     transform: translateX(-100%);
-    mask-image: linear-gradient(100deg, transparent 10%, #000 50%, transparent 90%);
+    mask-image: linear-gradient(100deg, transparent, #000 50%, transparent);
   }
   .shine span {
     display: block;
@@ -153,10 +153,8 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     text-shadow: 0 1px 0.75rem rgb(3 12 28 / 0.95);
   }
   .name {
-    white-space: nowrap;
-  }
-  .mercy {
     display: block;
+    white-space: nowrap;
   }
 
   .cta {
@@ -218,10 +216,11 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     .hero {
       --frame: max(100svh, 38rem);
       --top: 0rem;
-      --words-w: min(27rem, 38vw);
+      --title: clamp(4.5rem, 6.4vw, 8rem);
+      --words-w: min(var(--title) * 5, 40vw);
       --words-end: max(20px, (100% - 70rem) / 2 + 20px);
-      --lamp-h: min(42svh, 24vw, 30rem);
-      --lamp-top: calc(var(--frame) * 0.2);
+      --lamp-h: min(32svh, 19vw, 24rem);
+      --lamp-top: calc(var(--frame) * 0.17);
       --chain: calc(var(--lamp-top) + 1.5rem);
       display: block;
       height: var(--frame);
@@ -230,10 +229,7 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     .lamp {
       --glow-spread: 120%;
       right: auto;
-      left: min(
-        var(--frame) * 0.86 - var(--lamp-h) * 0.24,
-        100% - var(--words-end) - var(--words-w) - var(--lamp-h) * 0.48
-      );
+      left: calc(var(--frame) * 0.92 - var(--lamp-h) * 0.24); /* بين القائمة واسم الموقع، وفوق العنوان */
     }
     .lamp :global(.chain) {
       mask-image: none;
@@ -241,16 +237,17 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
     .words {
       position: absolute;
       right: var(--words-end);
-      bottom: 13%;
+      bottom: 20%;
       width: var(--words-w);
       margin: 0;
       padding: 0;
     }
     h1 {
-      font-size: min(var(--text-title), 7.5vw);
+      font-size: var(--title);
     }
     .under {
-      font-size: 1.25rem;
+      max-width: none;
+      font-size: clamp(1.25rem, 1.5vw, 1.75rem);
     }
   }
   @media (orientation: landscape) and (max-height: 32rem) {
@@ -276,7 +273,7 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
 
   /* ---- الحركة الدائمة: transform وopacity فقط. يوقفها data-ambient خارج الشاشة وبزر الزائر ---- */
   .lamp {
-    animation: hero-sway 7s ease-in-out infinite alternate;
+    animation: hero-sway 4.5s ease-in-out infinite alternate;
   }
   .lamp :global([data-breath]) {
     animation: hero-breathe 4.5s ease-in-out infinite alternate;
@@ -307,10 +304,10 @@ const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i 
 
   @keyframes hero-sway {
     from {
-      transform: rotate(-2.4deg);
+      transform: rotate(-3.2deg);
     }
     to {
-      transform: rotate(2.4deg);
+      transform: rotate(3.2deg);
     }
   }
   @keyframes hero-breathe {
