@@ -1,0 +1,67 @@
+---
+// روابط صفحات المجموعة نفسها (docs/03) أعلى الصفحة: روابط عادية تعمل بلا JS.
+import { currentMark, groupOf, pagePath } from '@/lib/nav';
+
+const path = pagePath(Astro.url);
+const group = groupOf(path);
+---
+
+{group && (
+  <nav class="section-links" aria-label={group.label}>
+    <ul class="page-container">
+      {group.children.map((child) => (
+        <li><a href={child.href} aria-current={currentMark(path, child.href)}>{child.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  /* ألوان الرأس نفسها. هادئة عمدًا: سطر صغير تفصله معينات، لا تبويبات */
+  .section-links {
+    --link: var(--color-mist);
+    --accent: var(--color-lamp);
+    padding-top: 0.25rem;
+    font-size: 0.875rem;
+  }
+  :global(.surface-ivory) .section-links {
+    --link: var(--color-night);
+    --accent: var(--color-bronze);
+  }
+  ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  li {
+    display: flex;
+    align-items: center;
+  }
+  li + li::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    margin-inline: 0.375rem;
+    rotate: 45deg;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.375rem;
+    color: var(--link);
+    white-space: nowrap;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+  a[aria-current] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

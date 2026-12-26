@@ -1,5 +1,6 @@
 ---
 import Action from '@/components/Action.astro';
+import SectionLinks from '@/components/SectionLinks.astro';
 import ConfirmDialog from '@/components/khatma/ConfirmDialog.astro';
 import Juz from '@/components/khatma/Juz.astro';
 import { fatwas, surahs } from '@/lib/content';
@@ -15,6 +16,7 @@ const gift = fatwas.find((fatwa) => fatwa.id === 'gift')!;
 ---
 
 <Base title="ختمتي — صدقة جارية">
+  <SectionLinks />
   <khatma-board data-empty>
     <div class="page-container khatma">
       <header>

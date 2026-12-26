@@ -1,5 +1,5 @@
 ---
-import { nav } from '@/lib/nav';
+import { currentMark, nav, pagePath } from '@/lib/nav';
 
 interface Props {
   tone?: 'night' | 'ivory';
@@ -8,11 +8,8 @@ interface Props {
 }
 
 const { tone = 'night', overlay = false } = Astro.props;
-const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1');
-const current = (href: string) => {
-  if (path === href) return 'page';
-  return href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined;
-};
+const path = pagePath(Astro.url);
+const current = (href: string) => currentMark(path, href);
 ---
 
 <site-header class:list={['site-header', tone, { overlay }]}>
