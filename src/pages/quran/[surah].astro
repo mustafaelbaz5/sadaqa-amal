@@ -1,15 +1,18 @@
 ---
 import AyahPanel from '@/components/surah/AyahPanel.astro';
 import SurahHead from '@/components/surah/SurahHead.astro';
+import SurahNav from '@/components/surah/SurahNav.astro';
 import Base from '@/layouts/Base.astro';
-import { getSurah } from '@/lib/content';
+import { getSurah, surahs } from '@/lib/content';
 
 export function getStaticPaths() {
-  // المرحلة 1: سورة الملك فقط (المرحلة 3 توسعها إلى 114)
-  return [67].map((n) => ({ params: { surah: String(n) } }));
+  return surahs.map(({ n }) => ({ params: { surah: String(n) } }));
 }
 
 const surah = getSurah(Number(Astro.params.surah));
+
+// فقرة لكل صفحة من المصحف: اختيار آية يعيد المتصفح تخطيط صفحتها وحدها لا السورة كلها
+const pages = [...new Set(surah.ayahs.map((ayah) => ayah.page))].map((page) => surah.ayahs.filter((ayah) => ayah.page === page));
 
 // البسملة من الآية 1 للفاتحة بلا رقم الآية. الفاتحة والتوبة لا تحتاجان سطرًا مستقلًا.
 const fatiha = getSurah(1).ayahs[0].text;
@@ -25,11 +28,17 @@ const showBasmala = surah.n !== 1 && surah.n !== 9;
     <div class="mushaf">
       {showBasmala && <p class="basmala font-quran type-quran" data-basmala>{basmala}</p>}
       <div class="ayahs font-quran type-quran" data-ayahs>
-        {surah.ayahs.map((ayah) => (
-          <Fragment><span class="ayah" id={`ayah-${ayah.n}`} data-ayah={ayah.n} role="button" tabindex="0" aria-expanded="false" aria-controls="ayah-panel">{ayah.text}</span>{' '}</Fragment>
+        {pages.map((page) => (
+          <p>
+            {page.map((ayah) => (
+              <Fragment><span class="ayah" id={`ayah-${ayah.n}`} data-ayah={ayah.n} role="button" tabindex="0" aria-expanded="false" aria-controls="ayah-panel">{ayah.text}</span>{' '}</Fragment>
+            ))}
+          </p>
         ))}
       </div>
     </div>
+
+    <SurahNav surah={surah.n} />
 
     <span id="bookmark-note" hidden>علامة</span>
     <AyahPanel />
@@ -60,6 +69,9 @@ const showBasmala = surah.n !== 1 && surah.n !== 9;
   }
   .ayahs[data-narrow] {
     text-align: center;
+  }
+  .ayahs p + p {
+    margin-top: 0.75rem;
   }
   .basmala {
     margin-bottom: 0.25em;
