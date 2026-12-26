@@ -2,6 +2,8 @@
 // آخر ما استمع إليه الزائر: ضغطة واحدة تكمله. يملؤه listen-page.
 ---
 
+<div class="box">
+<h2>تابع الاستماع</h2>
 <button type="button" class="resume" data-resume hidden>
   <span class="disc" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M16.500 5.500v13L5.500 12z" /></svg>
@@ -13,8 +15,19 @@
   <span class="time" data-resume-time></span>
   <span class="sr-only">تشغيل</span>
 </button>
+</div>
 
 <style>
+  /* العنوان يختفي مع البطاقة، فلا يبقى فراغ */
+  .box:has(.resume[hidden]) {
+    display: none;
+  }
+  h2 {
+    margin-bottom: 0.375rem;
+    color: var(--color-bronze);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
   .resume {
     display: flex;
     align-items: center;

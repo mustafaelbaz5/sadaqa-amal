@@ -52,6 +52,7 @@ const small = (page) =>
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 let p = await open(390, { url: '/listen', before: fake });
+ok('nothing saved: resume card and its heading hidden', await p.$eval('[data-resume]', (e) => !e.checkVisibility() && !e.previousElementSibling.checkVisibility()));
 ok('no audio before a press', !p.external.length && (await p.evaluate(() => __audios.length)) === 0);
 ok('9 reciters, 114 surahs', (await p.$$('input[name="reciter"]')).length === 9 && (await rows(p)).length === 114);
 
@@ -91,6 +92,7 @@ ok('390: 44px targets, no sideways scroll', !(await small(p)).length && (await o
 // ---------- القارئ محفوظ ----------
 await p.reload({ waitUntil: 'networkidle0' });
 ok('chosen reciter is remembered', (await p.$eval('input[value="241"]', (e) => e.checked)) && (await rows(p)).length === 31);
+ok('resume card has a visible heading', await p.$eval('[data-resume]', (e) => e.previousElementSibling.textContent === 'تابع الاستماع' && e.previousElementSibling.checkVisibility()));
 ok('resume card shows surah and reciter', await p.$eval('[data-resume]', (e) => !e.hidden && e.textContent.includes('محمد رفعت')));
 
 // ---------- لوحة المفاتيح ----------
