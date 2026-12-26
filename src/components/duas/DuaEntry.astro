@@ -2,6 +2,7 @@
 // دعاء واحد: نصه من content حرفيًا، ومصدره، وأزرار النسخ والمشاركة والصورة.
 import Action from '@/components/Action.astro';
 import ConfirmAction from '@/components/ConfirmAction.astro';
+import { sourceLine } from '@/lib/dua-source';
 
 interface Props {
   id: string;
@@ -13,7 +14,8 @@ interface Props {
 
 const { id, text, source, quran, original } = Astro.props;
 // المصدر كما يظهر في النسخ والمشاركة
-const credit = quran ? `${quran.name}، الآية ${quran.ayah}` : source;
+const line = sourceLine(source);
+const credit = quran ? `${quran.name}، الآية ${quran.ayah}` : line;
 ---
 
 <article class="entry" data-entry={id} data-credit={credit}>
@@ -25,7 +27,7 @@ const credit = quran ? `${quran.name}، الآية ${quran.ayah}` : source;
         <span class="font-quran surah" data-surah>{quran.name}</span><span data-ayah={quran.ayah}>، الآية {quran.ayah}</span>
       </a>
     ) : (
-      source
+      line
     )}
   </p>
 
@@ -42,7 +44,7 @@ const credit = quran ? `${quran.name}، الآية ${quran.ayah}` : source;
   {original && (
     <div id={`original-${id}`} class="original" data-original>
       <p class="type-dua" data-original-text>{original.text}</p>
-      <p class="source">{original.source}</p>
+      <p class="source">{sourceLine(original.source)}</p>
     </div>
   )}
 </article>

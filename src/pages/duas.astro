@@ -54,7 +54,7 @@ const tabs = [
             {duasNabawi
               .filter((item) => item.category === category)
               .map((item) => (
-                <DuaEntry id={item.id} text={item.text} source={item.grade ? `${item.source} — ${item.grade}` : item.source} />
+                <DuaEntry id={item.id} text={item.text} source={item.grade ? `${item.source}، ${item.grade}` : item.source} />
               ))}
           </div>
         ))}

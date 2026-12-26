@@ -1,6 +1,7 @@
 ---
 import ConfirmAction from '@/components/ConfirmAction.astro';
 import { duasDeceased, duasQuran } from '@/lib/content';
+import { sourceLine } from '@/lib/dua-source';
 
 // الترتيب من docs/03. d3 لا يدخل.
 const feminine = (id: string) => {
@@ -11,7 +12,7 @@ const d2 = duasDeceased.original.find((item) => item.id === 'd2')!;
 const duas = [
   feminine('d1f'),
   feminine('d4f'),
-  { text: d2.text, source: d2.source, quran: false },
+  { text: d2.text, source: sourceLine(d2.source), quran: false },
   ...duasQuran.map(({ text, ref }) => ({ text, source: ref, quran: true })),
 ];
 ---

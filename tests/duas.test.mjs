@@ -31,7 +31,10 @@ const expected = [
   const originals = deceased.feminine.map((f) => deceased.original.find((d) => d.id === f.of).text);
   ok('original texts match content', JSON.stringify(textsOf(html, 'data-original-text')) === JSON.stringify(originals));
   const sources = [...deceased.feminine.map((d) => d.label), ...general.map((d) => d.source), ...nabawi.map((d) => d.source)];
-  ok('every source shown', sources.every((s) => decode(html).includes(s)));
+  // الشرطة الطويلة في content تُعرض فاصلة
+  ok('every source shown', sources.every((s) => decode(html).includes(s.replaceAll(' — ', '، '))));
+  const lines = [...html.matchAll(/<p class="source"[^>]*>([\s\S]*?)<\/p>|data-credit="([^"]*)"/g)].map((m) => m[1] ?? m[2]);
+  ok('no em dash in any source or copied credit', lines.length > 0 && !lines.some((l) => l.includes('—')), lines.filter((l) => l.includes('—')).join());
   ok('quran duas link to their ayah', quran.every((d) => html.includes(`href="/quran/${d.surah}#ayah-${d.ayah}"`)));
 }
 

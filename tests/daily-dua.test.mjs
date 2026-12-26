@@ -9,7 +9,7 @@ const feminine = (id) => deceased.feminine.find((item) => item.id === id);
 const d2 = deceased.original.find((item) => item.id === 'd2');
 const DUAS = [
   ...['d1f', 'd4f'].map((id) => ({ text: feminine(id).text, source: feminine(id).label, quran: false })),
-  { text: d2.text, source: d2.source, quran: false },
+  { text: d2.text, source: d2.source.replace(' — ', '، '), quran: false },
   ...content('duas-quran').map((item) => ({ text: item.text, source: item.ref, quran: true })),
 ];
 
