@@ -40,7 +40,7 @@ for (const js of [true, false]) {
     const label = `${size} ${js ? 'JS' : 'no JS'}`;
     ok(`${label} heading and tab title`, found.h1 === 'أبواب الخير' && found.title === 'أبواب الخير — صدقة جارية', found.title);
     ok(`${label} hadith matches content letter for letter`, found.hadith === text && found.source === source);
-    ok(`${label} 8 charity links`, found.links.length === 8 && JSON.stringify(found.links) === JSON.stringify(expected), JSON.stringify(found.links));
+    ok(`${label} every charity link`, found.links.length === charities.length && JSON.stringify(found.links) === JSON.stringify(expected), JSON.stringify(found.links));
     ok(`${label} no check notes on the page`, charities.every((c) => !found.main.includes(c.checked) && !found.main.includes(c.opens)));
     ok(`${label} no horizontal scroll, no errors`, found.overflow <= 0 && !page.errors.length, `${found.overflow} ${page.errors.join()}`);
     await close(page);
