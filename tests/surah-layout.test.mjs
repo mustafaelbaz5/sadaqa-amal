@@ -9,6 +9,8 @@ const open = async (w, h, options) => {
 };
 for (const [w, h] of [[1280, 800], [390, 844], [320, 568]]) {
   const p = await open(w, h, { before: (pg) => pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]) });
+  const room = await p.evaluate(() => document.querySelector('.listen').getBoundingClientRect().top - document.querySelector('.arch').getBoundingClientRect().bottom);
+  ok(`${w}x${h} listen pill stands clear of the arch`, room >= 14, `${Math.round(room)}px`);
   const overflow = () => p.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     const out = [...document.querySelectorAll('body *')].filter((e) => {
