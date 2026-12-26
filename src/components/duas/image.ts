@@ -49,11 +49,16 @@ function fit(context: CanvasRenderingContext2D, text: string, family: string, le
 function frame(context: CanvasRenderingContext2D): void {
   context.fillStyle = NIGHT;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow = context.createRadialGradient(WIDTH / 2, 120, 0, WIDTH / 2, 120, 640);
-  glow.addColorStop(0, 'rgb(227 184 108 / 0.3)');
-  glow.addColorStop(1, 'rgb(227 184 108 / 0)');
-  context.fillStyle = glow;
-  context.fillRect(0, 0, WIDTH, HEIGHT);
+  // ليل أفتح خلف النص، ولمسة ذهبية عند قمة العقد وحدها (الذهبي الواسع فوق الكحلي يخضرّ)
+  const glow = (y: number, radius: number, rgb: string, alpha: number) => {
+    const gradient = context.createRadialGradient(WIDTH / 2, y, 0, WIDTH / 2, y, radius);
+    gradient.addColorStop(0, `rgb(${rgb} / ${alpha})`);
+    gradient.addColorStop(1, `rgb(${rgb} / 0)`);
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+  };
+  glow(200, 800, '18 54 95', 1);
+  glow(36, 150, '227 184 108', 0.4);
 
   // عقدان متداخلان بقمة مدببة
   context.strokeStyle = LAMP;
