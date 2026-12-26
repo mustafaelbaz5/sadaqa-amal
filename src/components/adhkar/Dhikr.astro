@@ -10,7 +10,7 @@ const { id, parts, steps, countNote, source } = Astro.props.dhikr;
 const ARCH = 'M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 118 30 118 58V118Z';
 ---
 
-<article data-item={id} data-steps={steps.join(',')}>
+<article class="draw-later" data-item={id} data-steps={steps.join(',')}>
   <p class="type-dua text" id={`dhikr-${id}`} data-text>{parts.map((part) => (part.quran ? <Fragment>﴿<span class="font-quran" data-quran>{part.text}</span>﴾</Fragment> : part.text))}</p>
   {countNote && <p class="note">{countNote}</p>}
   {source && <p class="source" data-source>{source}</p>}
@@ -39,7 +39,9 @@ const ARCH = 'M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 
 <style>
   article {
     position: relative;
-    padding-block: 2rem 1.75rem;
+    /* متسع لإطار التركيز داخل حدود draw-later */
+    margin-inline: -5px;
+    padding: 2rem 5px 1.75rem;
     border-bottom: 1px solid rgb(122 83 22 / 0.3);
     scroll-margin-top: 5rem;
   }

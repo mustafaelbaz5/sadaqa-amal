@@ -21,6 +21,16 @@
 }
 
 /* حاوية الصفحة: هامش 20px */
+/* لا يُرسم إلا قرب الشاشة. بعد رجوع أو reload يُرسم كله، حتى يعود موضع التمرير مضبوطًا.
+   --later-h: ارتفاع تقديري. ما يخرج عن حدود العنصر يُقص */
+@utility draw-later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--later-h, 26rem);
+  html.returned & {
+    content-visibility: visible;
+  }
+}
+
 @utility page-container {
   width: 100%;
   max-width: 70rem;

@@ -12,7 +12,7 @@ import Base from '@/layouts/Base.astro';
 <Base quran overlayHeader>
   <Hero />
   {/* ما تحت أول شاشة لا يُخطَّط عند التحميل: تخطيط نصوصه العربية كان أطول مهمة على الموبايل */}
-  <div class="below">
+  <div class="draw-later" style="--later-h: 3000px">
     <Ayah />
     <div class="surface-ivory">
       <Dua />
@@ -23,14 +23,3 @@ import Base from '@/layouts/Base.astro';
     </div>
   </div>
 </Base>
-
-<style>
-  .below {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 3000px;
-  }
-  /* بعد تنقل أو رجوع: الارتفاع الحقيقي حتى يعود موضع التمرير مضبوطًا بلا قفز */
-  :global(html.swapped) .below {
-    content-visibility: visible;
-  }
-</style>

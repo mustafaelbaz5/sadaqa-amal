@@ -18,7 +18,7 @@ const line = sourceLine(source);
 const credit = quran ? `${quran.name}، الآية ${quran.ayah}` : line;
 ---
 
-<article class="entry" data-entry={id} data-credit={credit}>
+<article class="entry draw-later" data-entry={id} data-credit={credit}>
   <p class:list={['text', quran ? 'font-quran type-quran' : 'type-dua']} data-text>{text}</p>
 
   <p class="source">
@@ -52,14 +52,16 @@ const credit = quran ? `${quran.name}، الآية ${quran.ayah}` : line;
 <style>
   .entry {
     position: relative;
-    padding-block: 2.25rem 1.5rem;
+    /* متسع لإطار التركيز داخل حدود draw-later */
+    margin-inline: -5px;
+    padding: 2.25rem 5px 1.5rem;
   }
   /* فاصل بين الأدعية: خط يتوسطه معين */
   .entry:not(:first-of-type)::before,
   .entry:not(:first-of-type)::after {
     content: '';
     position: absolute;
-    top: 0;
+    top: 5px;
     left: 50%;
     translate: -50% -50%;
   }
