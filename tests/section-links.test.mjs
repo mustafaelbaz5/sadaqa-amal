@@ -37,7 +37,7 @@ for (const [url, [label, ...hrefs]] of PAGES) {
     ok(
       `${size} ${url}${js ? '' : ' no JS'}: group links, current one marked, one row, 44px, no overflow`,
       !!found &&
-        found.name === label &&
+        found.name === `أقسام ${label}` &&
         found.hrefs.join() === hrefs.join() &&
         found.current.join() === url &&
         found.visible && found.oneRow && found.inside && found.first && !found.small && found.overflow <= 0,

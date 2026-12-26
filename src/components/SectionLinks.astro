@@ -7,7 +7,7 @@ const group = groupOf(path);
 ---
 
 {group && (
-  <nav class="section-links" aria-label={group.label}>
+  <nav class="section-links" aria-label={`أقسام ${group.label}`}>
     <ul class="page-container">
       {group.children.map((child) => (
         <li><a href={child.href} aria-current={currentMark(path, child.href)}>{child.label}</a></li>
