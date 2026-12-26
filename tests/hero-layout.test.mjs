@@ -36,6 +36,7 @@ for (const k of ['320', '360', '390', '430', '768', '820', '844', '1024', '1280'
       inView: person.x >= 0 && person.y >= 0 && person.right <= innerWidth + 0.5 && sh.r[0] <= innerWidth,
       lamp: [lamp.x, lamp.y, lamp.right, lamp.bottom].map(Math.round).join(' '),
       lampClear: lamp.x > head.r[0] && lamp.right <= innerWidth && !(lamp.right > words.x && lamp.bottom > words.y && lamp.x < words.right),
+      chainClear: [...document.querySelectorAll('.site-header a, .site-header button')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).every((r) => !r.width || lamp.x + lamp.width * 0.4 > r.right || lamp.x + lamp.width * 0.6 < r.x || lamp.y > r.bottom && innerWidth < 1000),
       brandClear: !(lamp.x < brand.right && lamp.right > brand.x && lamp.y < brand.bottom),
       h1Top: Math.round(words.y),
       ctaBottom: Math.round(Math.max(...cta.map((c) => c.bottom))), ctaRight: Math.round(Math.max(...cta.map((c) => c.right))), ctaLeft: Math.round(Math.min(...cta.map((c) => c.x))),
@@ -45,6 +46,7 @@ for (const k of ['320', '360', '390', '430', '768', '820', '844', '1024', '1280'
   });
   ok(`${k} layers aligned, no hscroll, targets>=44`, m.match && m.sw <= m.vw && !m.targets);
   ok(`${k} lamp below site name`, m.brandClear);
+  ok(`${k} chain never crosses the menu`, m.chainClear);
   ok(`${k} photo inside viewport, lamp clear`, m.inView && m.lampClear);
   ok(`${k} buttons in first screen`, m.ctaBottom <= m.vh && m.ctaLeft >= 0 && m.ctaRight <= m.vw, `${m.ctaBottom}/${m.vh}`);
 
