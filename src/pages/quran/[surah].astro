@@ -23,7 +23,7 @@ const showBasmala = surah.n !== 1 && surah.n !== 9;
 
 <Base title={`${surah.name} — صدقة جارية`} tone="ivory" quran>
   <surah-reader data-surah={surah.n}>
-    <SurahHead name={surah.name} />
+    <SurahHead name={surah.name} surah={surah.n} />
 
     <div class="mushaf">
       {showBasmala && <p class="basmala font-quran type-quran" data-basmala>{basmala}</p>}

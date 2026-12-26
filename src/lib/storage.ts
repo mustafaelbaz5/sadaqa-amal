@@ -16,6 +16,8 @@ export interface StorageShapes {
   wird: { date: string; done: string[] };
   /** reciter: قيمة id من reciters.json. time: بالثواني. */
   player: { reciter: number; surah: number; time: number };
+  /** القارئ المختار، ولو لم يشغّل الزائر شيئًا بعد. */
+  reciter: number;
 }
 
 export type StorageKey = keyof StorageShapes;
@@ -42,6 +44,7 @@ const validators: Record<StorageKey, Check> = {
   tasbeeh: shape({ dhikr: str, count: num, target: orNull(num), custom: orNull(str) }),
   wird: shape({ date: str, done: list(str) }),
   player: shape({ reciter: num, surah: num, time: num }),
+  reciter: num,
 };
 
 const PREFIX = 'sa:';

@@ -1,9 +1,12 @@
 ---
+import { reciters, surahUrl } from '@/lib/reciters';
+
 interface Props {
   name: string;
+  surah: number;
 }
 
-const { name } = Astro.props;
+const { name, surah } = Astro.props;
 ---
 
 <div class="head">
@@ -14,6 +17,14 @@ const { name } = Astro.props;
     </svg>
     <h1 class="name font-quran">{name}</h1>
   </div>
+  <div class="controls">
+  {/* بلا JS رابط مباشر للملف */}
+  <surah-listen data-surah={surah}>
+    <a class="listen" href={surahUrl(reciters[0], surah)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.500v13l11-6.500z" /><path class="pause" d="M8 6v12M16 6v12" /></svg>
+      <span data-label>استماع</span>
+    </a>
+  </surah-listen>
   <div class="size" role="group" aria-label="حجم الخط">
     <button type="button" class="step" data-size-step="-2" aria-label="تصغير">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
@@ -23,7 +34,12 @@ const { name } = Astro.props;
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
     </button>
   </div>
+  </div>
 </div>
+
+<script>
+  import '@/components/player/surah-listen';
+</script>
 
 <style>
   .head {
@@ -55,6 +71,48 @@ const { name } = Astro.props;
     font-size: 2rem;
     line-height: 1.9;
     white-space: nowrap;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .listen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 6.5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid rgb(122 83 22 / 0.45);
+    border-radius: 999px;
+    color: var(--color-bronze);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .listen:hover {
+    background: rgb(122 83 22 / 0.1);
+  }
+  .listen svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .listen .pause,
+  .listen:global([data-playing]) .play {
+    display: none;
+  }
+  .listen:global([data-playing]) .pause {
+    display: inline;
+    stroke-width: 2.5;
   }
   .size {
     display: flex;

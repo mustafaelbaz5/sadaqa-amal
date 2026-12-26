@@ -57,10 +57,11 @@ const beads = [-80, -74, -68, -62, -56, 56, 62, 68, 74, 80];
     /* يقص ما فوق خط الرأس وجانبي الشاشة أثناء التأرجح */
     overflow: clip;
     /* --header-h يقيسه board.ts من موضع اللوحة؛ القيمة هنا للّحظة السابقة له فقط */
-    --lamp-size: clamp(9rem, (100svh - 27rem) * 1.1, 32rem);
+    --lamp-size: clamp(9rem, (100svh - 27rem - var(--player-h, 0px)) * 1.1, 32rem);
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - var(--header-h, 3.8125rem));
+    /* --player-h: ارتفاع المشغّل الثابت لو كان ظاهرًا */
+    min-height: calc(100svh - var(--header-h, 3.8125rem) - var(--player-h, 0px));
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
   :global(html.js) .board:not([data-ready]) [data-value] {
@@ -257,7 +258,7 @@ const beads = [-80, -74, -68, -62, -56, 56, 62, 68, 74, 80];
   /* على الشاشة العريضة: فانوس أكبر وضوء بعرض الشاشة، و«سبّح» بجوار «من» لا تحتها */
   @media (min-width: 64rem) {
     .board {
-      --lamp-size: clamp(9rem, (100svh - 24rem) * 1.05, 40rem);
+      --lamp-size: clamp(9rem, (100svh - 24rem - var(--player-h, 0px)) * 1.05, 40rem);
       padding-bottom: 2rem;
       --glow-spread: 260%;
     }

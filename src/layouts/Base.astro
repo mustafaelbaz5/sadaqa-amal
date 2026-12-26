@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
+import SitePlayer from '@/components/player/SitePlayer.astro';
 import { QURAN_FONT_URL } from '@/lib/quran-font';
 import '@/styles/global.css';
 
@@ -77,6 +78,7 @@ const page = {
       <slot />
     </main>
     <Footer tone={tone} />
+    <SitePlayer />
 
     <div class="font-notice" data-font-notice data-state="none" role="status">
       <p class="when-loading">جارٍ تحميل خط المصحف</p>
