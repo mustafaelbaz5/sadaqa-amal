@@ -6,7 +6,7 @@
 | `/quran` | فهرس السور والأجزاء، بحث، «تابع القراءة» | quran-hafs.json |
 | `/quran/[surah]` | الآيات، التفسير، علامة، استماع، نسخ ومشاركة | ثابتة + صوت خارجي |
 | `/listen` | اختيار القارئ والسورة والمشغّل | reciters.json + صوت MP3Quran |
-| `/radio` | إذاعة القاهرة | ماسبيرو |
+| `/radio` | إذاعة القاهرة، تفتح على موقع ماسبيرو | رابط |
 | `/khatma` | ختمتي: 30 جزءًا، وصيغة هبة الثواب عند الإتمام | محلية + fatwas.json |
 | `/duas` | تبويبات: للمتوفاة، قرآنية، نبوية | duas-deceased، duas-quran، duas-nabawi |
 | `/adhkar` و`/adhkar/[id]` | الأبواب وعداد لكل ذكر | adhkar-index.json + محلية |
@@ -17,7 +17,7 @@
 **التنقل:** الرئيسية، القرآن (قراءة/استماع/إذاعة/ختمتي)، الأدعية، الأذكار (أذكار/مسبحة/ورد)، أبواب الخير.
 
 ## التخزين المحلي (مفاتيح تبدأ بـ `sa:`)
-`lastRead{surah,ayah}`، `bookmark`، `khatma{done[],start,targetDays}`، `adhkar{date,counts}`، `tasbeeh{dhikr,count,target,custom}`، `wird{date,done[]}`، `player{reciter,surah,time}`. التطبيق يعمل سليمًا لو التخزين مقفول.
+`lastRead{surah,ayah}`، `bookmark`، `khatma{done[],start,targetDays}`، `adhkar{date,counts}`، `tasbeeh{dhikr,count,target,custom}`، `wird{date,done[]}`، `player{reciter,surah,time}`، `reciter`. التطبيق يعمل سليمًا لو التخزين مقفول.
 
 ## قواعد السلوك
 - **دعاء اليوم:** من `duas-deceased.json` (`d1f` ثم `d4f` ثم `d2`) ثم `duas-quran.json` بالترتيب. الرقم = عدد الأيام منذ 2026-01-01 بتوقيت الجهاز، باقي القسمة على طول القائمة. لا يدخل `d3` لأن فيه «فلان بن فلان».

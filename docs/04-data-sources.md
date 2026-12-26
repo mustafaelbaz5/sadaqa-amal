@@ -28,7 +28,7 @@
 | التلاوات | `{server}{SSS}.mp3` من `reciters.json` | بث بلا إعادة استضافة |
 | صوت الآية | `https://everyayah.com/data/Alafasy_128kbps/{SSS}{AAA}.mp3` | العفاسي |
 | خط المصحف | `https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2` | 88KB |
-| إذاعة القاهرة | `https://geo.dailymotion.com/player/xi5eg.html?video=x84wyku` | صفحة [ماسبيرو](https://www.maspero.eg/stream/7)؛ كانت على الهواء والتضمين مسموح. يحمل إعلانات وتتبع Dailymotion، فلا يُحمّل إلا بضغطة الزائر |
+| إذاعة القاهرة | `https://geo.dailymotion.com/player/xi5eg.html?video=x84wyku` | لا يُستخدم. في 2026-12-26 رفض التشغيل داخل المواقع الأخرى (قيد من الهيئة الوطنية للإعلام)، فتفتح صفحة الإذاعة [البث على موقع ماسبيرو](https://www.maspero.eg/stream/7) |
 
 ## لماذا تغيّر نص المصحف؟
 يكتب Tanzil التنوين المتتابع بتنوين تتبعه ميم صغيرة. مع خطوط الويب العادية تظهر الميم فعلًا، فيبدو موضع الإخفاء أو الإدغام كأنه إقلاب. جُرّب النصان مع Amiri Quran وScheherazade New وخط المجمع، ولم يظهر التنوين صحيحًا إلا بنص المجمع مع خطه.
