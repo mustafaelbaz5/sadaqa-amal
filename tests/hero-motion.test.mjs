@@ -1,7 +1,7 @@
 // حركة الـhero: الافتتاحية، «ادعُ لها»، عمق المؤشر، الحركة الدائمة وإيقافها، لوحة المفاتيح، والتقليل.
 import { browser, close, lockStorage, ok, open, wait } from './lib.mjs';
 
-const state = (p) => p.evaluate(() => [document.querySelector('lamp-light').dataset.state, document.querySelector('.hero').dataset.intro ?? '-', document.querySelector('home-hero').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).length]);
+const state = (p) => p.evaluate(() => [document.querySelector('lamp-light').dataset.state, document.querySelector('.hero').dataset.intro ?? '-', document.querySelector('home-hero').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect.getComputedTiming().endTime !== Infinity).length]);
 
 for (const k of ['390', '1280']) {
   const p = await open(k);
@@ -88,7 +88,7 @@ for (const k of ['390', '1280']) {
   for (const k of ['390', '1280']) {
     const p = await open(k);
     await wait(2200);
-    const names = () => p.evaluate(() => [...new Set(document.querySelector('home-hero').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').map((a) => a.animationName))].sort().join());
+    const names = () => p.evaluate(() => [...new Set(document.querySelector('home-hero').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.timeline === document.timeline).map((a) => a.animationName))].sort().join());
     const on = await names();
     ok(`${k} loops running`, on === 'hero-breathe,hero-flicker,hero-rise,hero-shine,hero-shine-text,hero-sway,hero-sweep,hero-twinkle', on);
     await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));

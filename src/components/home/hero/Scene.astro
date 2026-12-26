@@ -18,7 +18,7 @@ const PHONE = '(max-width: 40rem) and (max-aspect-ratio: 2/3)';
 ---
 
 <div class="scene">
-  <div class="plate" data-plate>
+  <div class="plate" data-plate data-depth>
     <picture>
       <source media={PHONE} type="image/avif" srcset={`${phone640.src} 640w, ${phone1109.src} 1109w`} sizes="100vw" />
       <source type="image/avif" srcset={`${wide1400.src} 1400w, ${wide2600.src} 2600w`} sizes="(min-aspect-ratio: 1/1) 184vh, 1400px" />
@@ -151,7 +151,7 @@ const PHONE = '(max-width: 40rem) and (max-aspect-ratio: 2/3)';
         linear-gradient(rgb(7 26 48 / 0.85), rgb(7 26 48 / 0.73) 4.5rem, transparent 7.5rem),
         radial-gradient(
           ellipse calc(var(--words-w) * 1.15) 19rem at calc(100% - var(--words-end) - var(--words-w) * 0.45)
-            calc(80% - 8rem),
+            calc(88% - 8rem),
           rgb(7 26 48 / 0.9) 45%,
           rgb(7 26 48 / 0.55) 72%,
           transparent
@@ -170,7 +170,7 @@ const PHONE = '(max-width: 40rem) and (max-aspect-ratio: 2/3)';
         linear-gradient(rgb(7 26 48 / 0.85), rgb(7 26 48 / 0.73) 4.5rem, transparent 7.5rem),
         radial-gradient(
           ellipse calc(var(--words-w) * 1.15) 19rem at calc(100% - var(--words-end) - var(--words-w) * 0.45)
-            calc(80% - 8rem),
+            calc(88% - 8rem),
           rgb(7 26 48 / 0.9) 45%,
           rgb(7 26 48 / 0.55) 72%,
           transparent

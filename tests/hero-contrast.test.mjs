@@ -5,7 +5,7 @@ for (const k of ['320', '360', '390', '768', '820', '844', '1024', '1440', '1920
   const p = await open(k, { reduce: true });
   await wait(300);
   const items = await p.evaluate(() =>
-    [...document.querySelectorAll('h1, .under, .brand-title, .brand-name, .site-header .items > li > a, .site-header .group-toggle, .toggle, .cta .pray')]
+    [...document.querySelectorAll('h1, .under, .under .name, .brand-title, .brand-name, .site-header .items > li > a, .site-header .group-toggle, .toggle, .cta .pray')]
       .filter((e) => e.checkVisibility() && e.getBoundingClientRect().width)
       .map((e) => {
         const range = document.createRange();
@@ -14,7 +14,7 @@ for (const k of ['320', '360', '390', '768', '820', '844', '1024', '1440', '1920
         return { name: e.className || e.tagName, color: getComputedStyle(e).color, large: e.tagName === 'H1' || e.matches('.brand-title'), rects: rects.filter((r) => r.width > 2).map((r) => [r.x, r.y, r.width, r.height]) };
       }),
   );
-  await p.addStyleTag({ content: '.words h1,.under,.under *,.site-header a,.site-header button,.site-header a *,.cta .action{color:transparent!important;text-shadow:none!important}.glyph,.shine{visibility:hidden}' });
+  await p.addStyleTag({ content: '.words h1,.under,.under *,.site-header a,.site-header button,.site-header a *,.cta .action{color:transparent!important;text-shadow:none!important}.glyph,.shine,.site-header .mark{visibility:hidden}' });
   await wait(250);
   const shot = 'data:image/png;base64,' + (await p.screenshot({ encoding: 'base64' }));
   const result = await p.evaluate(async (shot, items) => {
