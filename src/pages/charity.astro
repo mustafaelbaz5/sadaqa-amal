@@ -1,0 +1,43 @@
+---
+import Charities from '@/components/charity/Charities.astro';
+import Door from '@/components/charity/Door.astro';
+import Hadith from '@/components/charity/Hadith.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="أبواب الخير — صدقة جارية" tone="ivory">
+  <div class="page-container charity">
+    <div>
+      <div class="head">
+        <h1 class="type-title">أبواب الخير</h1>
+        <Door />
+      </div>
+      <Hadith />
+    </div>
+    <Charities />
+  </div>
+</Base>
+
+<style>
+  .charity {
+    display: grid;
+    gap: 3rem;
+    max-width: 44rem;
+    padding-block: 1.5rem 3.5rem;
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  @media (min-width: 64rem) {
+    .charity {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+      gap: 5rem;
+      max-width: 70rem;
+      padding-block: 3rem 5rem;
+    }
+  }
+</style>

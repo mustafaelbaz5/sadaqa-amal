@@ -1,7 +1,7 @@
 // كل صفحة في كل مقاس: لا تمرير أفقي، أهداف اللمس 44px، لا نص مقطوع، لا أخطاء، وزر إيقاف الحركة يوقف كل شيء.
 import { browser, close, ok, open, SIZES, wait } from './lib.mjs';
 
-const PAGES = ['/', '/tasbeeh', '/quran/67'];
+const PAGES = ['/', '/tasbeeh', '/quran/67', '/charity'];
 
 const inspect = () => {
   const width = document.documentElement.clientWidth;
