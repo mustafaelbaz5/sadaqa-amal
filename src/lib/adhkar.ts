@@ -27,6 +27,9 @@ const fromHisn = (id: number): Dhikr[] =>
     .find((chapter) => chapter.id === id)!
     .items.map((item) => ({ id: String(item.id), parts: quoteParts(item.text, `h:${item.id}`), steps: countSteps[item.id] ?? [item.repeat] }));
 
+/** بعض التخريجات في content تبدأ بفاصلة زائدة: تُحذف من أول سطر المصدر وحده، لا من الذكر. */
+const trimSource = (source: string): string => source.replace(/^[\s،,؛;:.\-–—]+/, '');
+
 const fromSeen = (types: number[]): Dhikr[] =>
   adhkarSeen
     .filter((item) => types.includes(item.type))
@@ -35,7 +38,7 @@ const fromSeen = (types: number[]): Dhikr[] =>
       parts: quoteParts(item.content, `s:${item.order}`),
       steps: [item.count],
       countNote: item.count_description,
-      source: item.source,
+      source: item.source && trimSource(item.source),
     }));
 
 const featured: Chapter[] = adhkarIndex.featured.map((entry) => ({

@@ -39,6 +39,9 @@ function sameText(html, source, key) {
   });
 }
 
+// فواصل زائدة في أول بعض تخريجات content لا تُعرض
+const LEADING = /^[\s،,؛;:.\-–—]+/;
+
 const fromHisn = (id) =>
   hisn.find((c) => c.id === id).items.map((i) => ({ id: String(i.id), key: `h:${i.id}`, text: i.text, steps: index.count_steps[i.id] ?? [i.repeat] }));
 const featured = index.featured.map((f) => ({
@@ -70,7 +73,7 @@ const chapters = [...featured, ...hisn.filter((c) => !taken.includes(c.id)).map(
         chapter.items.every(({ id, key, steps, text, source }, i) => {
           const f = found[i];
           if (AYAT[key]) quoted.add(key);
-          return f.id === id && String(f.steps) === String(steps) && (f.source && decode(f.source)) === source && sameText(f.html, text, key);
+          return f.id === id && String(f.steps) === String(steps) && (f.source && decode(f.source)) === (source && source.replace(LEADING, '')) && sameText(f.html, text, key);
         });
       const hasQuran = chapter.items.some((i) => AYAT[i.key]);
       if (/rel="preload"[^>]*UthmanicHafs/.test(html) !== hasQuran) fonts.push(chapter.slug);
@@ -80,6 +83,7 @@ const chapters = [...featured, ...hisn.filter((c) => !taken.includes(c.id)).map(
     }),
   );
   ok(`all ${chapters.length} chapter pages: 200, texts/counts/sources letter for letter, next link`, !bad.length, bad.join());
+  ok('some sources in content start with a stray comma', seen.some((i) => i.source?.startsWith('،')));
   ok('every quran quotation covered', quoted.size === Object.keys(AYAT).length, Object.keys(AYAT).filter((k) => !quoted.has(k)).join());
   ok('quran font only where there are ayat', !fonts.length, fonts.join());
   const morning = await (await fetch(`${origin}/adhkar/morning`)).text();
