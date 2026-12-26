@@ -1,0 +1,47 @@
+---
+// إذاعة القرآن من القاهرة. البث يعمل على موقع ماسبيرو فقط: الجهة المالكة تمنع تشغيله داخل المواقع الأخرى (docs/04).
+import Action from '@/components/Action.astro';
+import RadioScene from './RadioScene.astro';
+---
+
+<div class="page-container radio">
+  <h1 class="type-title">إذاعة القرآن</h1>
+  <p class="lead">بث مباشر من القاهرة</p>
+  <RadioScene />
+  <Action variant="primary" href="https://www.maspero.eg/stream/7" target="_blank" rel="noopener noreferrer" data-radio>افتح البث المباشر</Action>
+  <p class="note">يفتح البث على موقع ماسبيرو.</p>
+  <Action href="/listen">التلاوات</Action>
+</div>
+
+<script>
+  import { claimAudio } from '@/lib/audio-focus';
+
+  // البث يفتح في تبويب آخر: تتوقف التلاوة هنا حتى لا يتداخل الصوتان
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('[data-radio]')) claimAudio('radio');
+  });
+</script>
+
+<style>
+  .radio {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.75rem;
+    max-width: 40rem;
+    padding-block: 1rem 3.5rem;
+    text-align: center;
+  }
+  h1 {
+    color: var(--color-lamp);
+    line-height: 1.6;
+  }
+  .lead {
+    margin-top: -0.5rem;
+    color: var(--color-mist);
+  }
+  .note {
+    color: var(--color-mist);
+    font-size: 0.875rem;
+  }
+</style>
