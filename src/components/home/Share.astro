@@ -1,0 +1,251 @@
+---
+// «شارك الموقع»: معاينة البطاقة التذكارية، ومشاركة الرابط، ورمز QR (لو حُدِّد الدومين).
+import { encode } from 'uqr';
+import Action from '@/components/Action.astro';
+import ConfirmAction from '@/components/ConfirmAction.astro';
+import haram from '../../../assets/photos/hero/haram-phone-1109.avif';
+import person from '../../../assets/photos/hero/person-1109.avif';
+import { CARD } from './share/card';
+
+// الرمز يُولَّد وقت الـbuild، ولا يصل كود المكتبة للمتصفح
+function qrCode(url: string) {
+  const { data, size } = encode(url, { ecc: 'M', border: 4 });
+  const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('');
+  const file = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size * 24}" height="${size * 24}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${size}v${size}H0z"/><path fill="#071A30" d="${path}"/></svg>`;
+  return { size, path, href: `data:image/svg+xml,${encodeURIComponent(file)}` };
+}
+const qr = Astro.site && qrCode(Astro.site.href);
+---
+
+<home-share>
+  <section class="page-container share" aria-labelledby="share-title">
+    <div class="layout">
+      <div class="head">
+        <h2 id="share-title">شارك الموقع</h2>
+        <p>أرسله لمن يحب أن يقرأ أو يدعو لها.</p>
+      </div>
+
+      <div class="preview" data-preview data-ambient>
+        <span class="glow" aria-hidden="true"></span>
+        <div class="card">
+          <canvas
+            width={CARD.width}
+            height={CARD.height}
+            role="img"
+            aria-label="صدقة جارية على روح الدكتورة أمل العوضي الديب، رحمها الله"
+            data-haram={haram.src}
+            data-person={person.src}
+            data-domain={Astro.site?.host}></canvas>
+          <div class="notice">
+            <p role="status" data-card-status></p>
+            <Action data-retry hidden>حاول مرة أخرى</Action>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <ConfirmAction tone="ivory" label="مشاركة الرابط" class="main" data-link />
+        <Action tone="ivory" data-download disabled>تحميل البطاقة</Action>
+        <Action tone="ivory" data-send hidden>مشاركة البطاقة</Action>
+      </div>
+      <p class="sr-only" aria-live="polite" data-status></p>
+
+      {
+        qr && (
+          <div class="qr">
+            <svg viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges" role="img" aria-label="امسح الرمز لفتح الموقع">
+              <path class="paper" d={`M0 0h${qr.size}v${qr.size}H0z`} />
+              <path class="ink" d={qr.path} />
+            </svg>
+            <div>
+              <p>امسح الرمز لفتح الموقع</p>
+              <Action tone="ivory" href={qr.href} download="sadaqa-amal-qr.svg" class="save">
+                تحميل الرمز
+              </Action>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</home-share>
+
+<style>
+  home-share {
+    display: block;
+  }
+  .share {
+    max-width: 44rem;
+    padding-bottom: 3.5rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgb(122 83 22 / 0.3);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+    line-height: 1.5;
+    color: var(--color-bronze);
+  }
+
+  .preview {
+    position: relative;
+    width: 100%;
+    max-width: 26rem;
+  }
+  /* ضوء الفانوس خلف البطاقة: يطل من حوافها ويتنفس. ليس فوق الصورة */
+  .glow {
+    position: absolute;
+    inset: -20px;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(227 184 108) 76%, transparent);
+    animation: breathe 7s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.3;
+      transform: scale(0.96);
+    }
+  }
+  .card {
+    position: relative;
+    aspect-ratio: 1080 / 1350;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--color-night);
+    color: var(--color-ivory);
+    box-shadow: 0 18px 40px -22px rgb(7 26 48 / 0.7);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  home-share:not([data-state='ready']) canvas {
+    visibility: hidden;
+  }
+  .notice {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    text-align: center;
+  }
+  home-share[data-state='ready'] .notice {
+    pointer-events: none;
+  }
+  .notice :global(.action) {
+    text-decoration: underline;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: 26rem;
+  }
+  /* زر الرابط بعرض السطر، وزرا البطاقة يتقاسمان ما تحته */
+  .actions :global(.action) {
+    flex: 1 1 0;
+    white-space: nowrap;
+    min-height: 46px;
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+  .actions :global(.action:not(:disabled):hover) {
+    background: rgb(122 83 22 / 0.1);
+    text-decoration: none;
+  }
+  .actions :global(.action.main) {
+    flex-basis: 100%;
+    border-color: var(--color-night);
+    background: var(--color-night);
+    color: var(--color-ivory);
+  }
+  .actions :global(.action.main:hover) {
+    background: var(--color-night-raised);
+  }
+  .actions :global(.action[hidden]) {
+    display: none;
+  }
+
+  .qr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+  .qr svg {
+    width: 9rem;
+    height: 9rem;
+    flex: none;
+    border: 1px solid rgb(122 83 22 / 0.3);
+  }
+  .paper {
+    fill: #fff;
+  }
+  .ink {
+    fill: var(--color-night);
+  }
+  .qr :global(.save) {
+    justify-content: flex-start;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  :global(html:not(.js)) :is(.preview, .actions, .qr :global(.save)) {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .share {
+      max-width: 64rem;
+    }
+    /* النص والأزرار يمينًا، والبطاقة يسارًا */
+    .layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 3rem;
+      align-items: start;
+    }
+    .preview {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      justify-self: end;
+    }
+    .head,
+    .actions,
+    .qr {
+      grid-column: 1;
+    }
+    :global(html:not(.js)) .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(html:not(.js)) .qr {
+      grid-row: auto;
+    }
+  }
+  @media (min-width: 64rem) {
+    .share {
+      max-width: 70rem;
+    }
+  }
+</style>
+
+<script>
+  import './share/share';
+</script>
