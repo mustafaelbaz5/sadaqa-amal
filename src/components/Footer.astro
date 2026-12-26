@@ -10,9 +10,9 @@ const { tone = 'night' } = Astro.props;
   <div class="page-container">
     <p class="dua">اللهم اجعل هذا العمل خالصًا لوجهك الكريم</p>
     <p class="credit">
-      نص المصحف: <a href="https://qurancomplex.gov.sa">مجمع الملك فهد</a> عبر <a href="https://quran.com/ar">Quran.com</a>؛
-      التلاوات: <a href="https://mp3quran.net/ar">MP3Quran</a>؛
-      الأذكار: <a href="https://www.hisnmuslim.com">حصن المسلم</a> و<a href="https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB">Seen-Arabic</a>
+      <span>نص المصحف: <a href="https://qurancomplex.gov.sa">مجمع الملك فهد</a> عبر <a href="https://quran.com/ar">Quran.com</a></span>
+      <span>التلاوات: <a href="https://mp3quran.net/ar">MP3Quran</a></span>
+      <span>الأذكار: <a href="https://www.hisnmuslim.com">حصن المسلم</a> و<a href="https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB">Seen-Arabic</a></span>
     </p>
     <nav aria-label="المصادر">
       <a class="sources" href="/sources">المصادر</a>
@@ -44,9 +44,14 @@ const { tone = 'night' } = Astro.props;
   .credit {
     margin-top: 1rem;
     font-size: 0.875rem;
-    line-height: 2;
+    /* كل سطر 44px حتى تكون الروابط أهداف لمس كاملة بلا تداخل */
+    line-height: 2.75rem;
+  }
+  .credit span {
+    display: block;
   }
   .credit a {
+    display: inline-block;
     color: var(--link);
     text-decoration: underline;
     text-underline-offset: 0.3em;
