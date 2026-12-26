@@ -1,0 +1,138 @@
+---
+import ConfirmAction from '@/components/ConfirmAction.astro';
+import { duasDeceased, duasQuran } from '@/lib/content';
+
+// الترتيب من docs/03. d3 لا يدخل.
+const feminine = (id: string) => {
+  const { text, label } = duasDeceased.feminine.find((item) => item.id === id)!;
+  return { text, source: label, quran: false };
+};
+const d2 = duasDeceased.original.find((item) => item.id === 'd2')!;
+const duas = [
+  feminine('d1f'),
+  feminine('d4f'),
+  { text: d2.text, source: d2.source, quran: false },
+  ...duasQuran.map(({ text, ref }) => ({ text, source: ref, quran: true })),
+];
+---
+
+<home-daily-dua>
+  <section class="page-container daily" aria-labelledby="daily-dua-title" data-ambient>
+    <div class="inner">
+      <div class="head">
+        <h2 id="daily-dua-title">دعاء اليوم</h2>
+        {/* شمس على الأفق: يوم جديد ودعاء جديد */}
+        <svg class="sunrise" viewBox="0 0 48 28" aria-hidden="true" focusable="false">
+          <path class="rays" d="M24 9V3M15.5 12.5l-4.2-4.2M32.5 12.5l4.2-4.2M12 21H6M36 21h6" />
+          <path d="M16 23a8 8 0 0 1 16 0M3 23h42" />
+        </svg>
+      </div>
+
+      {
+        duas.map(({ text, source, quran }, index) => (
+          <div data-item hidden={index > 0}>
+            <p class:list={['text', quran ? 'font-quran type-quran' : 'type-dua']} data-text>
+              {text}
+            </p>
+            <p class="source">{source}</p>
+          </div>
+        ))
+      }
+
+      <div class="actions">
+        <ConfirmAction tone="ivory" label="نسخ" data-copy />
+        <ConfirmAction tone="ivory" label="مشاركة" data-share />
+      </div>
+      <p class="sr-only" aria-live="polite" data-status></p>
+    </div>
+  </section>
+</home-daily-dua>
+
+<style>
+  .daily {
+    max-width: 44rem;
+    padding-bottom: 3.5rem;
+    /* أهدأ من الدعاء الثابت فوقه */
+    --quran-size: 1.5rem;
+  }
+  .inner {
+    padding-top: 2rem;
+    border-top: 1px solid rgb(122 83 22 / 0.3);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    line-height: 1.5;
+    color: var(--color-bronze);
+  }
+  .sunrise {
+    width: 48px;
+    height: 28px;
+    flex: none;
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  /* الأشعة وحدها تتنفس من مركز الشمس */
+  .rays {
+    transform-box: view-box;
+    transform-origin: 24px 23px;
+    animation: dawn 6s ease-in-out infinite;
+  }
+  @keyframes dawn {
+    50% {
+      opacity: 0.3;
+      transform: scale(0.82);
+    }
+  }
+
+  .text {
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+  }
+  .type-dua {
+    font-size: 1.375rem;
+  }
+  .source {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-bronze);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .actions :global(.action) {
+    min-height: 46px;
+    min-width: 5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+  .actions :global(.action:hover) {
+    background: rgb(122 83 22 / 0.1);
+    text-decoration: none;
+  }
+  :global(html:not(.js)) .actions {
+    display: none;
+  }
+</style>
+
+<script>
+  import './daily-dua/daily-dua';
+</script>
