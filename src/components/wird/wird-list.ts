@@ -1,6 +1,6 @@
 // <wird-list>: إنجاز ورد اليوم يدويًا، وتجدده، و«مسح تقدمي».
 import { confirmWith } from '@/lib/confirm-dialog';
-import { khatmaState, wirdState } from '@/lib/local-state';
+import { adhkarState, khatmaState, wirdState } from '@/lib/local-state';
 import { onReturn } from '@/lib/on-return';
 import { clearProgress, localDateKey } from '@/lib/storage';
 import { markWird, WIRD_ITEMS, wirdOf, type Wird } from '@/lib/wird';
@@ -35,6 +35,7 @@ class WirdList extends HTMLElement {
 
   #clear(): void {
     clearProgress();
+    adhkarState.forget();
     khatmaState.forget();
     wirdState.forget();
     this.removeAttribute('data-just');

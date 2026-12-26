@@ -32,5 +32,6 @@ function localState<K extends StorageKey>(key: K) {
   };
 }
 
+export const adhkarState = localState('adhkar');
 export const khatmaState = localState('khatma');
 export const wirdState = localState('wird');
