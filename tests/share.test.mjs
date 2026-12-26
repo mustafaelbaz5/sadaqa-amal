@@ -52,8 +52,9 @@ const fakeShare = (share, files = true) => (page) =>
   ok('large layers are not loaded with the page', !requested.length, requested.join());
   const box = () =>
     page.evaluate(() => {
-      const { width, height } = document.querySelector('home-share [data-preview]').getBoundingClientRect();
-      return `${Math.round(width)}x${Math.round(height)}`;
+      // المساحة المحجوزة نفسها، لا حجمها أثناء حركة الـscroll
+      const { offsetWidth, offsetHeight } = document.querySelector('home-share [data-preview]');
+      return `${offsetWidth}x${offsetHeight}`;
     });
   await show(page);
   const before = await box();
