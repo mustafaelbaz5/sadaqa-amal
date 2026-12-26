@@ -184,4 +184,20 @@ for (const [w, h] of [[1280, 800], [390, 844], [320, 568]]) {
   const gap = await p.evaluate(() => Math.abs(document.querySelector('tasbeeh-board').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom));
   ok(`${w}x${h} board starts at header line, --header-h measured`, gap < 0.5 && await p.$eval('tasbeeh-board', (e) => e.style.getPropertyValue('--header-h') !== ''));
 }
+// الشاشة العريضة: «سبّح» و«تم» بعيدتان عن الحبات، والصفحة شاشة واحدة، بالمشغّل وبدونه
+for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900]]) {
+  for (const player of [0, 90]) {
+    const p = await open({ w, h, state: base });
+    if (player) await p.evaluate((px) => document.documentElement.style.setProperty('--player-h', `${px}px`), player);
+    await wait(100);
+    const r = await p.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect();
+      const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const texts = ['.cue-start', '.cue-done', '[data-of]'].map(rect);
+      const hits = [...document.querySelectorAll('[data-bead]')].filter((bead) => texts.some((t) => meets(t, bead.getBoundingClientRect()))).length;
+      return { hits, tools: rect('.tools').bottom, lantern: rect('tasbeeh-board lamp-light').bottom, dhikr: rect('.dhikr').top };
+    });
+    ok(`${w}x${h} player ${player}: cue clear of the beads, one screen`, !r.hits && r.tools <= h - player && r.lantern <= r.dhikr + 0.5, JSON.stringify(r));
+  }
+}
 await browser.close();

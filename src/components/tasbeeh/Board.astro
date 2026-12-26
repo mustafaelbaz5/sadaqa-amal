@@ -255,10 +255,10 @@ const beads = [-80, -74, -68, -62, -56, 56, 62, 68, 74, 80];
       --bead-r: 8rem;
     }
   }
-  /* على الشاشة العريضة: فانوس أكبر وضوء بعرض الشاشة، و«سبّح» بجوار «من» لا تحتها */
+  /* على الشاشة العريضة: فانوس أكبر وضوء بعرض الشاشة */
   @media (min-width: 64rem) {
     .board {
-      --lamp-size: clamp(9rem, (100svh - 24rem - var(--player-h, 0px)) * 1.05, 40rem);
+      --lamp-size: clamp(9rem, (100svh - 25.75rem - var(--player-h, 0px)) * 1.05, 40rem);
       padding-bottom: 2rem;
       --glow-spread: 260%;
     }
@@ -267,12 +267,6 @@ const beads = [-80, -74, -68, -62, -56, 56, 62, 68, 74, 80];
     }
     .readout {
       --count-size: clamp(4.5rem, 13svh, 8rem);
-    }
-    .cue {
-      position: absolute;
-      bottom: 0;
-      inset-inline-start: calc(50% + 3.5rem);
-      white-space: nowrap;
     }
   }
   .tool-value {
