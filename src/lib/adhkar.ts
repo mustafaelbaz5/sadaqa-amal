@@ -1,9 +1,11 @@
 // أبواب الأذكار من content، لوقت الـbuild فقط (يستورد content.ts).
 import { adhkarChapters, adhkarIndex, adhkarSeen } from './content';
+import { quoteParts, type Segment } from './quran-quote';
 
 export interface Dhikr {
   id: string;
-  text: string;
+  /** النص مقسومًا: ما فيه من آيات يأتي من المصحف. */
+  parts: Segment[];
   /** أعداد الخطوات بالترتيب؛ ذكر العدد الواحد خطوة واحدة. */
   steps: number[];
   countNote?: string;
@@ -23,14 +25,14 @@ const hidden: number[] = adhkarIndex.hide_chapters;
 const fromHisn = (id: number): Dhikr[] =>
   adhkarChapters
     .find((chapter) => chapter.id === id)!
-    .items.map((item) => ({ id: String(item.id), text: item.text, steps: countSteps[item.id] ?? [item.repeat] }));
+    .items.map((item) => ({ id: String(item.id), parts: quoteParts(item.text, `h:${item.id}`), steps: countSteps[item.id] ?? [item.repeat] }));
 
 const fromSeen = (types: number[]): Dhikr[] =>
   adhkarSeen
     .filter((item) => types.includes(item.type))
     .map((item) => ({
       id: String(item.order),
-      text: item.content,
+      parts: quoteParts(item.content, `s:${item.order}`),
       steps: [item.count],
       countNote: item.count_description,
       source: item.source,

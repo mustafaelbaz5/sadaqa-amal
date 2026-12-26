@@ -12,9 +12,11 @@ export function getStaticPaths() {
 }
 
 const { chapter, next } = Astro.props;
+// خط المصحف لا يُطلب إلا في باب فيه آيات
+const quran = chapter.items.some((item) => item.parts.some((part) => part.quran));
 ---
 
-<Base title={`${chapter.title} — صدقة جارية`} tone="ivory">
+<Base title={`${chapter.title} — صدقة جارية`} tone="ivory" quran={quran}>
   <adhkar-chapter data-slug={chapter.slug}>
     <div class="page-container chapter">
       <a class="back" href="/adhkar">الأذكار</a>
@@ -89,6 +91,15 @@ const { chapter, next } = Astro.props;
     background: var(--color-ivory);
     font-weight: 600;
     font-size: 0.9375rem;
+  }
+  /* النص يذوب تحت الشريط بدل أن يُقص ملاصقًا له */
+  .progress::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1.5rem;
+    background: linear-gradient(var(--color-ivory) 15%, rgb(246 235 218 / 0));
+    pointer-events: none;
   }
   .track {
     display: block;

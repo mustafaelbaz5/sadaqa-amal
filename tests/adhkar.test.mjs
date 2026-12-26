@@ -1,4 +1,4 @@
-// الأذكار: كل الأبواب تُفتح ونصوصها من content حرفيًا، البحث، العدّ والحفظ وتجدد اليوم، بلا JS والمقاسات.
+// الأذكار: كل الأبواب تُفتح ونصوصها من content حرفيًا، وآياتها من المصحف، البحث، العدّ والحفظ وتجدد اليوم، بلا JS والمقاسات.
 import { readFileSync } from 'node:fs';
 import { browser, close, lockStorage, ok, open, origin, wait } from './lib.mjs';
 
@@ -6,23 +6,55 @@ const read = (path) => JSON.parse(readFileSync(new URL(`../content/${path}`, imp
 const index = read('adhkar-index.json');
 const hisn = read('adhkar-hisn-official.json');
 const seen = read('adhkar-seen.json');
+const { surahs } = read('quran-hafs.json');
 const decode = (s) =>
   s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+// كل موضع قرآني في الأذكار: [السورة، من آية، إلى آية]
+const IKHLAS_AND_MUAWWIDHATAIN = [[112, 1, 4], [113, 1, 5], [114, 1, 6]];
+const AYAT = {
+  'h:4': [[3, 190, 200]], 'h:50': [[23, 14, 14]], 'h:70': IKHLAS_AND_MUAWWIDHATAIN, 'h:71': [[2, 255, 255]],
+  'h:74': [[3, 159, 159]], 'h:99': IKHLAS_AND_MUAWWIDHATAIN, 'h:100': [[2, 255, 255]], 'h:101': [[2, 285, 286]],
+  'h:110': [[32, 1, 1]], 'h:135': [[57, 3, 3]], 'h:206': [[43, 13, 14]], 'h:207': [[43, 13, 14]],
+  'h:235': [[2, 201, 201]], 'h:236': [[2, 158, 158]],
+  's:2': [[2, 255, 255]], 's:3': [[2, 285, 286]], 's:4': [[112, 1, 4]], 's:5': [[113, 1, 5]], 's:6': [[114, 1, 6]],
+};
+/** مواضع هي جزء من آية؛ الباقي آيات كاملة. */
+const PARTIAL = ['h:50', 'h:74', 'h:135', 'h:206', 'h:207', 'h:235', 'h:236'];
+const WHOLE_TEXT = ['s:4', 's:5', 's:6'];
+const skeleton = (s) => s.replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\u0621-\u063f\u0641-\u064a]/g, '').replace(/[اويءؤئ]/g, '').replace(/ل+/g, 'ل');
+const mushaf = ([s, from, to]) => surahs[s - 1].ayahs.filter((a) => a.n >= from && a.n <= to).map((a) => a.text).join(' ');
+
+/** يقارن النص المعروض: خارج الآيات من content حرفيًا، والآيات من المصحف حرفيًا. */
+function sameText(html, source, key) {
+  const shown = html.split(/﴿<span[^>]*\sdata-quran[^>]*>([\s\S]*?)<\/span>﴾/).map(decode);
+  const inside = WHOLE_TEXT.includes(key) ? ['', source, ''] : source.split(/﴿([^﴾]*)﴾/);
+  const refs = AYAT[key] ?? [];
+  if (shown.length !== inside.length || (inside.length - 1) / 2 !== refs.length) return false;
+  return shown.every((part, i) => {
+    if (i % 2 === 0) return part === inside[i];
+    const ref = refs[(i - 1) / 2];
+    if (skeleton(part) !== skeleton(inside[i])) return false;
+    return PARTIAL.includes(key) ? mushaf(ref).includes(part) : part === mushaf(ref);
+  });
+}
+
 const fromHisn = (id) =>
-  hisn.find((c) => c.id === id).items.map((i) => ({ id: String(i.id), text: i.text, steps: index.count_steps[i.id] ?? [i.repeat] }));
+  hisn.find((c) => c.id === id).items.map((i) => ({ id: String(i.id), key: `h:${i.id}`, text: i.text, steps: index.count_steps[i.id] ?? [i.repeat] }));
 const featured = index.featured.map((f) => ({
   slug: f.slug,
   title: f.title,
   items: f.chapter
     ? fromHisn(f.chapter)
-    : seen.filter((i) => f.types.includes(i.type)).map((i) => ({ id: String(i.order), text: i.content, steps: [i.count], source: i.source })),
+    : seen.filter((i) => f.types.includes(i.type)).map((i) => ({ id: String(i.order), key: `s:${i.order}`, text: i.content, steps: [i.count], source: i.source })),
 }));
 const taken = [...index.hide_chapters, ...index.featured.map((f) => f.chapter)];
 const chapters = [...featured, ...hisn.filter((c) => !taken.includes(c.id)).map((c) => ({ slug: String(c.id), title: c.title, items: fromHisn(c.id) }))];
 
 {
   const bad = [];
+  const quoted = new Set();
+  const fonts = [];
   await Promise.all(
     chapters.map(async (chapter, n) => {
       const response = await fetch(`${origin}/adhkar/${chapter.slug}`);
@@ -30,16 +62,26 @@ const chapters = [...featured, ...hisn.filter((c) => !taken.includes(c.id)).map(
       const found = html.split(/<article/).slice(1).map((a) => ({
         id: a.match(/data-item="([^"]+)"/)[1],
         steps: a.match(/data-steps="([^"]+)"/)[1].split(',').map(Number),
-        text: decode(a.match(/<p[^>]*\sdata-text[^>]*>([\s\S]*?)<\/p>/)[1]),
+        html: a.match(/<p[^>]*\sdata-text[^>]*>([\s\S]*?)<\/p>/)[1],
         source: a.match(/<p[^>]*\sdata-source[^>]*>([\s\S]*?)<\/p>/)?.[1],
       }));
-      const same = JSON.stringify(found.map((f) => ({ ...f, source: f.source && decode(f.source) }))) === JSON.stringify(chapter.items.map(({ id, steps, text, source }) => ({ id, steps, text, source })));
+      const same =
+        found.length === chapter.items.length &&
+        chapter.items.every(({ id, key, steps, text, source }, i) => {
+          const f = found[i];
+          if (AYAT[key]) quoted.add(key);
+          return f.id === id && String(f.steps) === String(steps) && (f.source && decode(f.source)) === source && sameText(f.html, text, key);
+        });
+      const hasQuran = chapter.items.some((i) => AYAT[i.key]);
+      if (/rel="preload"[^>]*UthmanicHafs/.test(html) !== hasQuran) fonts.push(chapter.slug);
       const next = chapters[n + 1]?.slug;
       const link = html.match(/href="\/adhkar\/([^"]+)"[^>]*data-next/)?.[1];
       if (response.status !== 200 || !same || link !== next || !decode(html).includes(chapter.title)) bad.push(chapter.slug);
     }),
   );
   ok(`all ${chapters.length} chapter pages: 200, texts/counts/sources letter for letter, next link`, !bad.length, bad.join());
+  ok('every quran quotation covered', quoted.size === Object.keys(AYAT).length, Object.keys(AYAT).filter((k) => !quoted.has(k)).join());
+  ok('quran font only where there are ayat', !fonts.length, fonts.join());
   const morning = await (await fetch(`${origin}/adhkar/morning`)).text();
   ok('fadl is never shown', seen.filter((i) => i.fadl).every((i) => !decode(morning).includes(i.fadl)));
   ok('hidden chapter has no page', (await fetch(`${origin}/adhkar/27`)).status === 404);

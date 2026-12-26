@@ -6,12 +6,12 @@ interface Props {
   dhikr: Dhikr;
 }
 
-const { id, text, steps, countNote, source } = Astro.props.dhikr;
+const { id, parts, steps, countNote, source } = Astro.props.dhikr;
 const ARCH = 'M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 118 30 118 58V118Z';
 ---
 
 <article data-item={id} data-steps={steps.join(',')}>
-  <p class="type-dua text" id={`dhikr-${id}`} data-text>{text}</p>
+  <p class="type-dua text" id={`dhikr-${id}`} data-text>{parts.map((part) => (part.quran ? <Fragment>﴿<span class="font-quran" data-quran>{part.text}</span>﴾</Fragment> : part.text))}</p>
   {countNote && <p class="note">{countNote}</p>}
   {source && <p class="source" data-source>{source}</p>}
 
@@ -47,6 +47,9 @@ const ARCH = 'M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 
     text-wrap: pretty;
     white-space: pre-line;
     overflow-wrap: break-word;
+  }
+  .font-quran {
+    font-size: 1.125em;
   }
   .note,
   .source {
