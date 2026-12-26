@@ -155,6 +155,12 @@ for (const size of [320, 390, 1280]) {
   await close(page);
 }
 {
+  const page = await open(1280, { url: '/khatma' });
+  const gap = await page.evaluate(() => document.querySelector('khatma-board h1').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom);
+  ok('1280: title stands clear of the header line', gap >= 44, `${Math.round(gap)}px`);
+  await close(page);
+}
+{
   const page = await open(390, { url: '/khatma', js: false });
   const found = await page.evaluate(() => ({
     links: [...document.querySelectorAll('khatma-board li a')].filter((a) => a.checkVisibility()).length,

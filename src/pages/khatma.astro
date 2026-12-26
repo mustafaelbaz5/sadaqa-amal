@@ -79,10 +79,13 @@ const gift = fatwas.find((fatwa) => fatwa.id === 'gift')!;
   }
   .khatma {
     max-width: 58rem;
-    padding-block: 2.5rem 3.5rem;
+    padding-block: 0.5rem 3.5rem;
   }
+  /* خط الرقعة يعلو فوق سطره: ارتفاع السطر نفسه في بقية الصفحات */
   h1 {
     color: var(--color-lamp);
+    line-height: 1.6;
+    margin-top: 0.75rem;
   }
   .intro {
     color: var(--color-mist);
