@@ -1,0 +1,55 @@
+---
+// «تابع القراءة» و«علامتك» من التخزين المحلي، ولا يظهر منهما إلا الموجود.
+const entries = [
+  { key: 'lastRead', label: 'تابع القراءة' },
+  { key: 'bookmark', label: 'علامتك' },
+];
+---
+
+<quran-resume>
+  {entries.map(({ key, label }) => (
+    <a class="entry" href="/quran" data-resume={key} hidden>
+      <span class="label">{label}</span>
+      <span class="place"><span class="font-quran" data-name></span> <span data-ayah-label></span></span>
+    </a>
+  ))}
+</quran-resume>
+
+<script>
+  import './resume';
+</script>
+
+<style>
+  quran-resume {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+  quran-resume:not(:has(a:not([hidden]))) {
+    display: none;
+  }
+  .entry {
+    display: grid;
+    min-height: 44px;
+    align-content: start;
+    padding: 0.625rem 1rem;
+    background: var(--color-night);
+    color: var(--color-ivory);
+    border-radius: 12px;
+  }
+  .entry[hidden] {
+    display: none;
+  }
+  .label {
+    color: var(--color-lamp);
+    font-weight: 600;
+  }
+  /* الاسم ثم رقم الآية: سطران دائمًا حتى تتساوى البطاقتان */
+  .place {
+    display: grid;
+    line-height: 2;
+  }
+  .font-quran {
+    font-size: 1.25rem;
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import SectionLinks from '@/components/SectionLinks.astro';
+import ReciterPicker from '@/components/listen/ReciterPicker.astro';
+import Resume from '@/components/listen/Resume.astro';
+import SurahPicker from '@/components/listen/SurahPicker.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="التلاوات — صدقة جارية" tone="ivory">
+  <SectionLinks />
+  <listen-page class="page-container listen">
+    <h1 class="type-title">التلاوات</h1>
+    <Resume />
+    <ReciterPicker />
+    <SurahPicker />
+  </listen-page>
+</Base>
+
+<script>
+  import '@/components/listen/listen-page';
+</script>
+
+<style>
+  .listen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.5rem;
+    padding-block: 0.5rem 4rem;
+  }
+  h1 {
+    line-height: 1.6;
+  }
+</style>

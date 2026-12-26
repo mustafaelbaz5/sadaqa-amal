@@ -1,0 +1,99 @@
+---
+import AyahPanel from '@/components/surah/AyahPanel.astro';
+import SurahHead from '@/components/surah/SurahHead.astro';
+import SurahNav from '@/components/surah/SurahNav.astro';
+import Base from '@/layouts/Base.astro';
+import { getSurah, surahs } from '@/lib/content';
+
+export function getStaticPaths() {
+  return surahs.map(({ n }) => ({ params: { surah: String(n) } }));
+}
+
+const surah = getSurah(Number(Astro.params.surah));
+
+// فقرة لكل صفحة من المصحف: اختيار آية يعيد المتصفح تخطيط صفحتها وحدها لا السورة كلها
+const pages = [...new Set(surah.ayahs.map((ayah) => ayah.page))].map((page) => surah.ayahs.filter((ayah) => ayah.page === page));
+
+// البسملة من الآية 1 للفاتحة بلا رقم الآية. الفاتحة والتوبة لا تحتاجان سطرًا مستقلًا.
+const fatiha = getSurah(1).ayahs[0].text;
+const basmala = fatiha.replace(/[ \u00a0][\u0660-\u0669]+$/, '');
+if (basmala === fatiha || !fatiha.startsWith(basmala)) throw new Error('تعذر استخراج البسملة');
+const showBasmala = surah.n !== 1 && surah.n !== 9;
+---
+
+<Base title={`${surah.name} — صدقة جارية`} tone="ivory" quran>
+  <surah-reader data-surah={surah.n}>
+    <SurahHead name={surah.name} surah={surah.n} />
+
+    <div class="mushaf">
+      {showBasmala && <p class="basmala font-quran type-quran" data-basmala>{basmala}</p>}
+      <div class="ayahs font-quran type-quran" data-ayahs>
+        {pages.map((page) => (
+          <p>
+            {page.map((ayah) => (
+              <Fragment><span class="ayah" id={`ayah-${ayah.n}`} data-ayah={ayah.n} role="button" tabindex="0" aria-expanded="false" aria-controls="ayah-panel">{ayah.text}</span>{' '}</Fragment>
+            ))}
+          </p>
+        ))}
+      </div>
+    </div>
+
+    <SurahNav surah={surah.n} />
+
+    <span id="bookmark-note" hidden>علامة</span>
+    <AyahPanel />
+  </surah-reader>
+</Base>
+
+<script>
+  import '@/components/surah/reader/reader';
+</script>
+
+<style>
+  surah-reader {
+    display: block;
+    padding-bottom: 3rem;
+  }
+  .mushaf {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  .basmala,
+  .ayahs {
+    text-align: center;
+  }
+  .ayahs {
+    text-align: justify;
+    text-align-last: center;
+  }
+  .ayahs[data-narrow] {
+    text-align: center;
+  }
+  .ayahs p + p {
+    margin-top: 0.75rem;
+  }
+  .basmala {
+    margin-bottom: 0.25em;
+  }
+
+  .ayah {
+    cursor: pointer;
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* لون فقط: لا padding ولا margin حتى لا يتحرك النص */
+  @media (hover: hover) {
+    .ayah:hover {
+      background-color: rgb(122 83 22 / 0.07);
+    }
+  }
+  /* يضيفها surah-reader من المتصفح */
+  .ayahs :global(.ayah[data-bookmarked]) {
+    box-shadow: inset 0 -1.5px 0 rgb(122 83 22 / 0.65);
+  }
+  .ayahs :global(.ayah[data-selected]) {
+    background-color: rgb(227 184 108 / 0.38);
+  }
+</style>

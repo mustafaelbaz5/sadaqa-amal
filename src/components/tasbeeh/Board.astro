@@ -1,0 +1,282 @@
+---
+import HangingLantern from '@/components/lantern/HangingLantern.astro';
+import { tasbeeh } from '@/lib/content';
+import Sheets from './Sheets.astro';
+
+// زوايا الحبات على القوس من اليمين إلى اليسار، وبينها فراغ تعبره الحبة
+const beads = [-80, -74, -68, -62, -56, 56, 62, 68, 74, 80];
+---
+
+<tasbeeh-board class="board">
+  <div class="stage">
+    <div class="hang">
+      {/* نقطة التعليق على خط الرأس: أعلى الرسم (40 من 416) فوقه ويقصه .board */}
+      <HangingLantern size="var(--lamp-size)" chain="calc(var(--lamp-size) * -40 / 416)" />
+    </div>
+
+    <button type="button" class="dhikr" data-open="dhikr" aria-haspopup="dialog">
+      <span class="dhikr-text" data-dhikr data-value>{tasbeeh[0]}</span>
+      <span class="chevron" aria-hidden="true"></span>
+      <span class="sr-only">اختر الذكر</span>
+    </button>
+
+    <div class="readout" id="tasbeeh-readout" data-value>
+      <span class="count" data-count>0</span>
+      <span class="of" data-of>من <span data-of-value>33</span></span>
+      <span class="cue" aria-hidden="true">
+        <span class="cue-start">سبّح</span>
+        <span class="cue-done">تم</span>
+      </span>
+      {/* خيط حبات: تمر حبة مع كل تسبيحة. ليس مقياس تقدم */}
+      <span class="beads" aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" focusable="false">
+          <path d="M-99.8 7A100 100 0 0 0-78.8 61.6M78.8 61.6A100 100 0 0 0 99.8 7" />
+        </svg>
+        {beads.map((angle) => <span class="bead" data-bead={angle} style={`transform: rotate(${angle}deg) translateY(var(--bead-r))`} />)}
+      </span>
+    </div>
+
+    {/* طبقة العد تملأ المساحة كلها، وزر الذكر فوقها */}
+    <button type="button" class="tap" data-tap aria-label="سبّح" aria-describedby="tasbeeh-readout"></button>
+  </div>
+
+  <div class="tools">
+    <button type="button" class="tool" data-undo aria-disabled="true">تراجع</button>
+    <button type="button" class="tool" data-open="target" aria-haspopup="dialog">
+      الهدف <span class="tool-value" data-target-value data-value>33</span>
+    </button>
+    <button type="button" class="tool" data-open="reset" aria-haspopup="dialog">تصفير</button>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-announce></p>
+  <Sheets />
+</tasbeeh-board>
+
+<style>
+  .board {
+    /* يقص ما فوق خط الرأس وجانبي الشاشة أثناء التأرجح */
+    overflow: clip;
+    /* --header-h يقيسه board.ts من موضع اللوحة؛ القيمة هنا للّحظة السابقة له فقط */
+    --lamp-size: clamp(9rem, (100svh - 27rem - var(--player-h, 0px)) * 1.1, 32rem);
+    display: flex;
+    flex-direction: column;
+    /* --player-h: ارتفاع المشغّل الثابت لو كان ظاهرًا */
+    min-height: calc(100svh - var(--header-h, 3.8125rem) - var(--player-h, 0px));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  :global(html.js) .board:not([data-ready]) [data-value] {
+    visibility: hidden;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: 20px;
+  }
+
+  /* السلسلة تبدأ من خط الرأس: أعلى الرسم (40 من 416) يُرفع فوقه */
+  .hang {
+    margin-top: calc(var(--lamp-size) * -40 / 416);
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  /* ما تبقى من ارتفاع يتوزع حول الذكر والرقم */
+  .dhikr {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-width: 44px;
+    max-width: 100%;
+    min-height: 5.25rem;
+    margin-block: auto 0;
+    padding-inline: 0.5rem;
+    cursor: pointer;
+  }
+  .dhikr-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-family: var(--font-dua);
+    font-size: 2.25rem;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .dhikr-text[data-long] {
+    font-size: 1.625rem;
+    line-height: 1.6;
+  }
+  .chevron {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    border: solid var(--color-lamp);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+  }
+
+  .tap {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tap:focus-visible {
+    outline-offset: -3px;
+    outline-color: rgb(227 184 108 / 0.7);
+  }
+
+  /* الشدة تتبع التقدم */
+  .board[data-ready] :global([data-lit]) {
+    transition: opacity 160ms ease-out;
+  }
+
+  /* فوق طبقة الضوء حتى لا تصبغ الرقم */
+  .readout {
+    --count-size: clamp(4.5rem, 15svh, 8rem);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    margin-bottom: auto;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .count {
+    font-size: var(--count-size);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .board[data-complete] .count {
+    color: #fff0c6;
+  }
+  .of {
+    min-height: 1.7em;
+    font-variant-numeric: tabular-nums;
+  }
+  .of[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+
+  /* «سبّح» قبل أول ضغطة، و«تم» عند الاكتمال، في المكان نفسه */
+  .cue {
+    display: grid;
+    color: #ffe6ae;
+    font-weight: 600;
+  }
+  .cue > span {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+  .cue-done,
+  .board[data-started] .cue-start {
+    opacity: 0;
+  }
+  .board[data-complete] .cue-done {
+    opacity: 1;
+  }
+
+  /* قوس حول الرقم: نقطة صفرية في مركزه، خلف النص ولا يأخذ مساحة */
+  .beads {
+    --bead-r: 9.5rem;
+    position: absolute;
+    top: calc(var(--count-size) * 0.525);
+    left: 50%;
+    z-index: -1;
+  }
+  .beads svg {
+    position: absolute;
+    top: calc(var(--bead-r) * -1);
+    left: calc(var(--bead-r) * -1);
+    width: calc(var(--bead-r) * 2);
+    max-width: none;
+    height: calc(var(--bead-r) * 2);
+    fill: none;
+    stroke: rgb(227 184 108 / 0.35);
+    stroke-width: 0.75px;
+  }
+  .bead {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0c6, #c2913d 45%, #5c3a0c);
+  }
+
+  .tools {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    width: min(100% - 40px, 36rem);
+    margin: 0.75rem auto 0;
+    background: rgb(16 41 74 / 0.72);
+    border: 1px solid rgb(169 182 200 / 0.22);
+    border-radius: 12px;
+  }
+  .tool {
+    min-height: 56px;
+    min-width: 44px;
+    cursor: pointer;
+  }
+  .tool + .tool {
+    border-inline-start: 1px solid rgb(169 182 200 / 0.22);
+  }
+  .tool:hover {
+    color: var(--color-lamp);
+  }
+  .tool[aria-disabled='true'] {
+    color: var(--color-mist);
+    opacity: 0.45;
+    cursor: default;
+  }
+  /* على الشاشة العريضة: الرقم أصغر فالقوس أضيق */
+  @media (min-width: 64rem) {
+    .beads {
+      --bead-r: 8rem;
+    }
+  }
+  /* على الشاشة العريضة: فانوس أكبر وضوء بعرض الشاشة */
+  @media (min-width: 64rem) {
+    .board {
+      --lamp-size: clamp(9rem, (100svh - 25.75rem - var(--player-h, 0px)) * 1.05, 40rem);
+      padding-bottom: 2rem;
+      --glow-spread: 260%;
+    }
+    .dhikr {
+      min-height: 3.75rem;
+    }
+    .readout {
+      --count-size: clamp(4.5rem, 13svh, 8rem);
+    }
+  }
+  .tool-value {
+    margin-inline-start: 0.25rem;
+    color: var(--color-lamp);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  import './board';
+</script>

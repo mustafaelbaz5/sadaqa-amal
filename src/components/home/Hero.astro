@@ -1,0 +1,512 @@
+---
+import Action from '@/components/Action.astro';
+import HangingLantern from '@/components/lantern/HangingLantern.astro';
+import Scene from './hero/Scene.astro';
+
+const TITLE = 'صدقة جارية';
+// ذرات ضوء تصعد من الفانوس: [الموضع الأفقي %، الرأسي %، الانحراف px، المدة s]
+const MOTES = Array.from({ length: 9 }, (_, i) => ({ x: 10 + i * 10, y: 68 + (i % 3) * 9, dx: ((i % 5) - 2) * 9, beat: 6 + (i % 4), from: -1.1 * i }));
+---
+
+<home-hero class="hero" data-ambient>
+  <script is:inline>
+    // الافتتاحية مرة في الجلسة، وتُحدَّد قبل أول رسم. تخزين مقفول = المشهد النهائي فورًا
+    (function (hero) {
+      try {
+        if (sessionStorage.getItem('sa:lit')) return;
+      } catch (error) {
+        return;
+      }
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) hero.dataset.intro = 'play';
+    })(document.currentScript.parentElement);
+  </script>
+
+  <Scene>
+    <div class="lamp">
+      {/* مع التمرير يبتعد الفانوس: غلاف مستقل عن تمايل .lamp */}
+      <div class="away" data-depth>
+        <HangingLantern size="var(--lamp-h)" chain="var(--chain)" opening />
+      </div>
+      {MOTES.map(({ x, y, dx, beat, from }) => (
+        <span class="mote" style={`left:${x}%;top:${y}%;--dx:${dx}px;--beat:${beat}s;--from:${from.toFixed(1)}s`} aria-hidden="true" />
+      ))}
+    </div>
+    <span class="spark" data-spark aria-hidden="true"></span>
+  </Scene>
+
+  <div class="words">
+    <h1 class="type-title">
+      {TITLE}
+      {/* لمعة تعبر العنوان: نافذة تنزاح ونصها ينزاح عكسها، فيبقى النص ثابتًا */}
+      <span class="shine" aria-hidden="true"><span data-text={TITLE}></span></span>
+    </h1>
+    <p class="under">
+      على روح الدكتورة{' '}
+      <span class="name-line"><span class="name">أمل العوضي الديب</span>،</span>{' '}
+      <span class="after">رحمها الله</span>
+    </p>
+    <div class="cta">
+      <Action href="/quran/67" variant="primary">ابدأ القراءة</Action>
+      <Action href="#dua" class="pray" data-pray>ادعُ لها</Action>
+    </div>
+  </div>
+</home-hero>
+
+<style>
+  /* --frame: ارتفاع الصورة الأصلية (1109×1419). على الموبايل بعرض الشاشة كاملًا.
+     --top: تنزل الصورة على الشاشات الطويلة حتى لا يبقى فراغ أسفل الأزرار.
+     --words-h: ارتفاع العنوان والأزرار، فتبقى كلها في أول شاشة. */
+  .hero {
+    --frame: min(100vw * 1419 / 1109, 100svh - 4.5rem);
+    --words-h: 18.75rem;
+    --top: clamp(4.5rem, 100svh - var(--frame) - 9.5rem, 10.5rem);
+    --lamp-h: min(12rem, 48vw, 30svh);
+    --lamp-top: calc(5.25rem + (var(--top) - 4.5rem) * 0.6);
+    --pivot: 3.75rem; /* تحت اسم الموقع في الرأس */
+    --chain: calc(var(--lamp-top) - var(--pivot));
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: max(100svh, var(--top) + var(--frame));
+    background: var(--color-night);
+  }
+
+  .lamp {
+    position: absolute;
+    top: var(--lamp-top);
+    right: 1.125rem;
+    --glow-spread: 90%;
+    transform-origin: 50% calc(var(--chain) * -1);
+  }
+  /* السلسلة تخرج من الليل تحت الرأس */
+  .lamp :global(.chain) {
+    mask-image: linear-gradient(transparent, #000 1.75rem);
+  }
+
+  .mote {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    background: #ffd88a;
+  }
+
+  .spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: -1.75rem;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fffbe8 12%, rgb(255 205 100 / 0.85) 30%, rgb(255 170 50 / 0.25) 62%, transparent);
+  }
+
+  .words {
+    position: relative;
+    margin-top: min(var(--top) + var(--frame) * 0.79, 100svh - var(--words-h) - var(--player-h, 0px));
+    padding: 0 20px 1.5rem;
+    pointer-events: none;
+  }
+  .words > * {
+    pointer-events: auto;
+  }
+
+  h1 {
+    position: relative;
+    width: fit-content;
+    margin-bottom: 0.6rem;
+    white-space: nowrap;
+    font-size: max(var(--text-title), 3.75rem);
+    line-height: 1.3;
+    color: var(--color-lamp);
+    text-shadow: 0 2px 1.5rem rgb(3 12 28 / 0.9);
+  }
+  /* النافذة 30% من العنوان، ونصها بعرض العنوان كله */
+  .shine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30%;
+    height: 100%;
+    overflow: hidden;
+    direction: ltr;
+    pointer-events: none;
+    text-shadow: none;
+    color: #ffe2a3;
+    transform: translateX(-100%);
+    mask-image: linear-gradient(100deg, transparent, #000 50%, transparent);
+  }
+  .shine span {
+    display: block;
+    width: calc(100% / 0.3);
+    direction: rtl;
+    text-align: right;
+    transform: translateX(30%);
+  }
+  .shine span::before {
+    content: attr(data-text);
+  }
+  .under {
+    max-width: 24rem;
+    font-size: 1.125rem;
+    line-height: 1.8;
+    text-shadow: 0 1px 0.75rem rgb(3 12 28 / 0.95);
+  }
+  .name-line,
+  .after {
+    display: block;
+  }
+  /* الاسم أبرز ما بعد العنوان: رقعة عاجية وخلفها ضوء فانوس خافت */
+  .name-line {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.125rem, 9.6vw, 2.75rem);
+    line-height: 1.5;
+    color: #fff4dd;
+    text-shadow:
+      0 0 1.25rem rgb(227 184 108 / 0.35),
+      0 2px 0.75rem rgb(3 12 28 / 0.95);
+  }
+  .name-line::before {
+    content: '';
+    position: absolute;
+    inset: 0 -2rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.2), rgb(227 184 108 / 0.07) 60%, transparent);
+  }
+  .after {
+    font-size: 1rem;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .cta :global(.action) {
+    min-height: 48px;
+    padding-inline: 1.5rem;
+    border-radius: 4px;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms;
+  }
+  .cta :global(.action:active) {
+    transform: scale(0.97);
+  }
+  .cta :global(.pray) {
+    border: 1px solid rgb(227 184 108 / 0.65);
+    background: rgb(7 26 48 / 0.72);
+    text-decoration: none;
+  }
+  .cta :global(.pray:hover) {
+    background: var(--color-night-raised);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .cta :global(.action:hover:not(:active)) {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* شاشة قصيرة: عنوان وأزرار أضيق */
+  @media (max-height: 42rem) {
+    .hero {
+      --words-h: 15.5rem;
+      --lamp-h: min(10rem, 44vw);
+    }
+    h1 {
+      margin-bottom: 0.25rem;
+      font-size: 3rem;
+    }
+    .under {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .name-line {
+      font-size: 2rem;
+      line-height: 1.45;
+    }
+    .after {
+      font-size: 0.875rem;
+    }
+    .words {
+      padding-bottom: 1rem;
+    }
+    .cta {
+      margin-top: 0.75rem;
+    }
+  }
+
+  /* المشغّل ظاهر: كلمات أضيق حتى تبقى الأزرار فوقه بلا اقتراب من الوجه */
+  @media (max-width: 47.99rem) and (orientation: portrait) {
+    :global(html[data-player]) .hero {
+      --words-h: 14.25rem;
+    }
+    :global(html[data-player]) h1 {
+      margin-bottom: 0;
+      font-size: 3rem;
+    }
+    :global(html[data-player]) .under {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    :global(html[data-player]) .name-line {
+      font-size: 2rem;
+      line-height: 1.4;
+    }
+    :global(html[data-player]) .cta {
+      margin-top: 0.75rem;
+    }
+    :global(html[data-player]) .words {
+      padding-bottom: 1rem;
+    }
+  }
+
+  /* جنبًا إلى جنب: الشاشة العريضة، والموبايل بالعرض */
+  @media (min-width: 48rem) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 32rem) {
+    .hero {
+      --frame: max(100svh, 38rem);
+      --top: 0rem;
+      --title: clamp(4.5rem, 6.4vw, 8rem);
+      --words-w: min(var(--title) * 5, 40vw);
+      --words-end: max(20px, (100% - 70rem) / 2 + 20px);
+      --lamp-h: min(32svh, 19vw, 24rem);
+      --lamp-top: calc(var(--frame) * 0.17);
+      --chain: calc(var(--lamp-top) + 1.5rem);
+      display: block;
+      height: var(--frame);
+      min-height: 0;
+    }
+    .lamp {
+      --glow-spread: 120%;
+      right: auto;
+      left: calc(var(--frame) * 0.92 - var(--lamp-h) * 0.24); /* بين القائمة واسم الموقع، وفوق العنوان */
+    }
+    .lamp :global(.chain) {
+      mask-image: none;
+    }
+    .words {
+      position: absolute;
+      right: var(--words-end);
+      bottom: max(12%, var(--player-h, 0px) + 1rem);
+      width: var(--words-w);
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      font-size: var(--title);
+    }
+    .under {
+      max-width: none;
+      font-size: clamp(1.25rem, 1.5vw, 1.75rem);
+    }
+    .name-line {
+      font-size: clamp(2.5rem, 3.2vw, 3.75rem);
+    }
+    .after {
+      font-size: 0.8em;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 32rem) {
+    .hero {
+      --frame: 100svh;
+      --words-w: min(22rem, 46vw);
+      --lamp-h: 52svh;
+    }
+    .words {
+      bottom: 1rem;
+    }
+    h1 {
+      font-size: 3rem;
+    }
+    .under {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    .name-line {
+      font-size: 1.875rem;
+      line-height: 1.45;
+    }
+    .after {
+      font-size: 0.875rem;
+    }
+    .cta {
+      margin-top: 0.75rem;
+    }
+  }
+
+  /* ---- الحركة الدائمة: transform وopacity فقط. يوقفها data-ambient خارج الشاشة وبزر الزائر ---- */
+  .lamp {
+    animation: hero-sway 4.5s ease-in-out infinite alternate;
+  }
+  .lamp :global([data-breath]) {
+    animation: hero-breathe 4.5s ease-in-out infinite alternate;
+  }
+  .lamp :global([data-flicker]) {
+    animation: hero-flicker 2.3s ease-in-out infinite;
+  }
+  .mote {
+    animation: hero-rise var(--beat) var(--from) linear infinite;
+  }
+  .hero :global(.light::before) {
+    animation: hero-twinkle var(--beat) var(--from) ease-in-out infinite alternate;
+  }
+  .hero :global(.sweep span) {
+    animation: hero-sweep 16s linear infinite;
+  }
+  .shine {
+    animation: hero-shine 7s linear infinite;
+  }
+  .shine span {
+    animation: hero-shine-text 7s linear infinite;
+  }
+
+  /* الافتتاحية: اللمبات تومض موجةً من اليسار (أقل من 1.6s)، والفانوس يضاء من motion.ts. المحتوى ظاهر من أول رسم */
+  .hero[data-intro='play'] :global(.light) {
+    animation: hero-catch 0.6s calc(var(--at) * 12ms) ease-out;
+  }
+
+  /* عمق مع التمرير: الخلفية تقترب ببطء والفانوس يبتعد. الدكتورة ثابتة.
+     scale وtranslate منفصلتان عن transform الذي يحركه المؤشر */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not([data-still])) .hero :global(.plate) {
+        /* المركز عند الدكتورة، والإزاحة نصف الزيادة فلا تنكشف حافة */
+        transform-origin: calc(var(--frame) * 1109 / 2838) 50%;
+        animation-name: depth-near;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range: 0px 100svh;
+      }
+      :global(html:not([data-still])) .away {
+        animation-name: depth-far;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range: 0px 70svh;
+      }
+    }
+  }
+  @keyframes depth-near {
+    to {
+      scale: 1.12;
+      translate: 0 6%;
+    }
+  }
+  @keyframes depth-far {
+    to {
+      opacity: 0.3;
+      scale: 0.8;
+      translate: 0 3.5rem;
+    }
+  }
+
+  @keyframes hero-sway {
+    from {
+      transform: rotate(-3.2deg);
+    }
+    to {
+      transform: rotate(3.2deg);
+    }
+  }
+  @keyframes hero-breathe {
+    from {
+      opacity: 0.7;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+  @keyframes hero-flicker {
+    20% {
+      transform: scale(0.93, 1.09) rotate(-3deg);
+      opacity: 0.85;
+    }
+    45% {
+      transform: scale(1.06, 0.95) rotate(2deg);
+    }
+    70% {
+      transform: scale(0.97, 1.05) rotate(-1deg);
+      opacity: 0.92;
+    }
+  }
+  @keyframes hero-rise {
+    15% {
+      opacity: 0.85;
+    }
+    70% {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--dx), calc(var(--lamp-h) * -0.95)) scale(0.4);
+    }
+  }
+  @keyframes hero-twinkle {
+    from {
+      opacity: 0.1;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 0.85;
+      transform: scale(1.15);
+    }
+  }
+  @keyframes hero-catch {
+    40% {
+      transform: scale(2.2);
+    }
+  }
+  @keyframes hero-sweep {
+    from {
+      opacity: 1;
+      transform: translateX(-60%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(240%);
+    }
+  }
+  /* 0.3 = عرض النافذة: انزياحها بنسبة عرضها، وانزياح النص بنسبة عرض العنوان */
+  @keyframes hero-shine {
+    from {
+      transform: translateX(-100%);
+    }
+    35%,
+    to {
+      transform: translateX(333.333%);
+    }
+  }
+  @keyframes hero-shine-text {
+    from {
+      transform: translateX(30%);
+    }
+    35%,
+    to {
+      transform: translateX(-100%);
+    }
+  }
+</style>
+
+<script>
+  import './hero/motion';
+</script>

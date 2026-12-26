@@ -1,0 +1,215 @@
+---
+// ذكر واحد وعدّاده. العدّاد محراب يمتلئ ضوءًا مع كل ضغطة.
+import type { Dhikr } from '@/lib/adhkar';
+
+interface Props {
+  dhikr: Dhikr;
+}
+
+const { id, parts, steps, countNote, source } = Astro.props.dhikr;
+const ARCH = 'M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 118 30 118 58V118Z';
+---
+
+<article class="draw-later" data-item={id} data-steps={steps.join(',')}>
+  <p class="type-dua text" id={`dhikr-${id}`} data-text>{parts.map((part) => (part.quran ? <Fragment>﴿<span class="font-quran" data-quran>{part.text}</span>﴾</Fragment> : part.text))}</p>
+  {countNote && <p class="note">{countNote}</p>}
+  {source && <p class="source" data-source>{source}</p>}
+
+  <button type="button" class="tap" data-tap aria-describedby={`dhikr-${id}`}>
+    <span class="niche">
+      <svg class="fill" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={ARCH} /></svg>
+      <span class="light" aria-hidden="true"></span>
+      <svg class="edge" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d={ARCH} /></svg>
+      <span class="reading">
+        <span class="count" data-count>0</span>
+        <span class="of">من <span data-of>{steps[0]}</span></span>
+        <span class="done">تم</span>
+      </span>
+    </span>
+  </button>
+
+  {steps.length > 1 && (
+    <ol class="steps" data-step-list>
+      {steps.map((step) => <li>{step}</li>)}
+    </ol>
+  )}
+  <p class="times">× {steps.reduce((sum, step) => sum + step, 0)}</p>
+</article>
+
+<style>
+  article {
+    position: relative;
+    /* متسع لإطار التركيز داخل حدود draw-later */
+    margin-inline: -5px;
+    padding: 2rem 5px 1.75rem;
+    border-bottom: 1px solid rgb(122 83 22 / 0.3);
+    scroll-margin-top: 5rem;
+  }
+  .text {
+    text-wrap: pretty;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .font-quran {
+    font-size: 1.125em;
+  }
+  .note,
+  .source {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-bronze);
+    overflow-wrap: break-word;
+  }
+  .note {
+    font-weight: 600;
+  }
+
+  .tap {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 1.25rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    --focus-color: var(--color-bronze);
+  }
+  .tap[aria-disabled='true'] {
+    cursor: default;
+  }
+  .niche {
+    position: relative;
+    display: block;
+    width: 9.5rem;
+    height: 9.5rem;
+    transition: transform 120ms ease-out;
+  }
+  .tap:active:not([aria-disabled='true']) .niche {
+    transform: scale(0.95);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .fill {
+    fill: #fdf7ec;
+  }
+  /* الضوء يرتفع داخل المحراب بقدر ما عُدّ */
+  .light {
+    position: absolute;
+    inset: 0;
+    /* شكل المحراب نفسه */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 118 30 118 58V118Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M2 118V58C2 30 36 28 52 17C56 13 59 8 60 2C61 8 64 13 68 17C84 28 118 30 118 58V118Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  }
+  .light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(227 184 108 / 0.4), rgb(227 184 108 / 0.85));
+    transform: scaleY(var(--fill, 0));
+    transform-origin: bottom;
+    transition: transform 160ms ease-out;
+  }
+  .reading {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    height: 100%;
+    padding-top: 1.75rem;
+  }
+  .count {
+    font-size: 2.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .of {
+    font-size: 0.9375rem;
+  }
+  .done {
+    display: none;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    line-height: 1.5;
+  }
+  :global([data-complete]) .count,
+  :global([data-complete]) .of {
+    display: none;
+  }
+  :global([data-complete]) .done {
+    display: block;
+  }
+  /* توهج واحد هادئ عند الاكتمال */
+  .niche::before {
+    content: '';
+    position: absolute;
+    inset: -2.5rem;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.7), transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global([data-just]) .niche::before {
+    animation: bloom 900ms ease-out;
+  }
+  @keyframes bloom {
+    30% {
+      opacity: 1;
+    }
+    from {
+      transform: scale(0.7);
+    }
+    to {
+      transform: scale(1.25);
+    }
+  }
+
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .steps li {
+    min-width: 3rem;
+    padding-top: 0.25rem;
+    border-top: 3px solid rgb(122 83 22 / 0.25);
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--color-bronze);
+  }
+  .steps li:global([data-past]) {
+    border-color: var(--color-bronze);
+  }
+  .steps li:global([data-current]) {
+    border-color: var(--color-lamp);
+    color: var(--color-night);
+    font-weight: 600;
+  }
+
+  /* بلا JS: العدد المطلوب مكتوب، بلا زر */
+  .times {
+    display: none;
+    margin-top: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  :global(html:not(.js)) .tap,
+  :global(html:not(.js)) .steps {
+    display: none;
+  }
+  :global(html:not(.js)) .times {
+    display: block;
+  }
+</style>

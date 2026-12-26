@@ -1,0 +1,256 @@
+---
+import { currentMark, nav, pagePath } from '@/lib/nav';
+
+interface Props {
+  tone?: 'night' | 'ivory';
+  /** شفاف فوق مشهد الصفحة. */
+  overlay?: boolean;
+}
+
+const { tone = 'night', overlay = false } = Astro.props;
+const path = pagePath(Astro.url);
+const current = (href: string) => currentMark(path, href);
+---
+
+<site-header class:list={['site-header', tone, { overlay }]}>
+  <header class="page-container bar">
+    <a href="/" class="brand">
+      <span class="brand-title">صدقة جارية</span>
+      <span class="brand-name">الدكتورة أمل العوضي الديب</span>
+    </a>
+    <button type="button" class="toggle" data-menu-toggle aria-expanded="false" aria-controls="site-nav">
+      <span class="glyph" aria-hidden="true"></span>
+      <span class="sr-only" data-menu-label>القائمة</span>
+    </button>
+    <nav id="site-nav" aria-label="القائمة">
+      <ul class="items">
+        {nav.map((item, i) =>
+          'children' in item ? (
+            <li class="group">
+              <span class="group-title">{item.label}</span>
+              <button type="button" class:list={['group-toggle', { active: item.children.some((c) => current(c.href)) }]} data-group-toggle aria-expanded="false" aria-controls={`nav-group-${i}`}>
+                {item.label}
+                <span class="mark" aria-hidden="true"></span>
+              </button>
+              <ul id={`nav-group-${i}`} class="sub">
+                {item.children.map((child) => (
+                  <li><a href={child.href} aria-current={current(child.href)}>{child.label}</a></li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            <li><a href={item.href} aria-current={current(item.href)}>{item.label}<span class="mark" aria-hidden="true"></span></a></li>
+          ),
+        )}
+      </ul>
+    </nav>
+  </header>
+</site-header>
+
+<style>
+  .site-header {
+    display: block;
+    position: relative;
+    z-index: 20;
+    --link: var(--color-ivory);
+    --accent: var(--color-lamp);
+    --line: rgb(246 235 218 / 0.14);
+    --panel: var(--color-night-raised);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header.ivory {
+    --link: var(--color-night);
+    --accent: var(--color-bronze);
+    --line: rgb(7 26 48 / 0.14);
+    --panel: #fdf7ec;
+    --focus-color: var(--color-bronze);
+  }
+
+  /* فوق المشهد. بلا JS تبقى القائمة مفتوحة، فيبقى الشريط في مكانه */
+  :global(html.js) .site-header.overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    border-bottom: 0;
+  }
+  :global(html.js) .site-header.overlay:has(nav[data-open]) {
+    background: var(--color-night);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 2rem;
+    padding-block: 0.5rem;
+  }
+
+  .brand {
+    display: grid;
+    color: var(--link);
+    min-height: 44px;
+    align-content: center;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.25;
+    color: var(--accent);
+  }
+  .brand-name {
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -10px;
+    color: var(--link);
+    cursor: pointer;
+  }
+  .glyph,
+  .glyph::before,
+  .glyph::after {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: currentColor;
+  }
+  .glyph {
+    position: relative;
+  }
+  .glyph::before,
+  .glyph::after {
+    content: '';
+    position: absolute;
+    top: -7px;
+  }
+  .glyph::after {
+    top: 7px;
+  }
+  .toggle[aria-expanded='true'] .glyph {
+    background: transparent;
+  }
+  .toggle[aria-expanded='true'] .glyph::before {
+    top: 0;
+    rotate: 45deg;
+  }
+  .toggle[aria-expanded='true'] .glyph::after {
+    top: 0;
+    rotate: -45deg;
+  }
+
+  nav {
+    flex-basis: 100%;
+  }
+  :global(html.js) nav:not([data-open]) {
+    display: none;
+  }
+  :global(html:not(.js)) .toggle {
+    display: none;
+  }
+
+  .items {
+    padding-block: 0.5rem 1rem;
+  }
+  a,
+  .group-toggle,
+  .group-title {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--link);
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+  a[aria-current] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .group-title {
+    color: var(--accent);
+    font-size: 0.875rem;
+  }
+  /* خط تحت الصفحة الحالية على الشاشة العريضة */
+  .mark {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 4px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+  .group-toggle {
+    display: none;
+    justify-content: center;
+    min-width: 44px;
+    cursor: pointer;
+  }
+  .sub {
+    margin-inline-start: 0.25rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  @media (min-width: 64rem) {
+    .toggle {
+      display: none;
+    }
+    nav,
+    :global(html.js) nav:not([data-open]) {
+      display: block;
+      flex-basis: auto;
+    }
+    .items {
+      display: flex;
+      gap: 1.75rem;
+      padding: 0;
+    }
+    .group,
+    .items > li > a,
+    .group-toggle {
+      position: relative;
+    }
+    .items > li > a[aria-current] .mark,
+    .group-toggle.active .mark {
+      display: block;
+      view-transition-name: nav-mark;
+    }
+    .group-title {
+      display: none;
+    }
+    .group-toggle {
+      display: flex;
+    }
+    .group-toggle.active,
+    .group-toggle[aria-expanded='true'] {
+      color: var(--accent);
+    }
+    .sub {
+      display: none;
+      position: absolute;
+      top: 100%;
+      inset-inline-start: -1rem;
+      min-width: 11rem;
+      margin: 0;
+      padding: 0.25rem 1rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    .group-toggle[aria-expanded='true'] + .sub,
+    :global(html:not(.js)) .group:hover .sub,
+    :global(html:not(.js)) .group:focus-within .sub {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import './site-header';
+</script>

@@ -1,0 +1,68 @@
+---
+// ورقة من أسفل الشاشة (وفي وسطها على الشاشة العريضة) فوق <dialog>.
+interface Props {
+  name: 'dhikr' | 'target' | 'reset';
+  title: string;
+}
+
+const { name, title } = Astro.props;
+---
+
+<dialog class="sheet" data-dialog={name} aria-labelledby={`sheet-${name}`}>
+  <div class="panel">
+    <h2 id={`sheet-${name}`} class:list={['title', { question: name === 'reset' }]}>{title}</h2>
+    <slot />
+  </div>
+</dialog>
+
+<style>
+  .sheet {
+    width: 100%;
+    max-width: 30rem;
+    max-height: 88dvh;
+    margin: auto auto 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-night-raised);
+    color: var(--color-ivory);
+    border: 0;
+    border-top: 1px solid rgb(227 184 108 / 0.45);
+    border-radius: 20px 20px 0 0;
+  }
+  .sheet::backdrop {
+    background: rgb(3 12 24 / 0.72);
+  }
+  .sheet[open] {
+    animation: rise 220ms ease-out;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+  .panel {
+    padding: 1.25rem 20px max(1.25rem, env(safe-area-inset-bottom));
+  }
+  .title {
+    margin-bottom: 0.75rem;
+    color: var(--color-lamp);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .title.question {
+    color: var(--color-ivory);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    text-align: center;
+    text-wrap: balance;
+  }
+  @media (min-width: 40rem) {
+    .sheet {
+      margin: auto;
+      border: 1px solid rgb(227 184 108 / 0.35);
+      border-radius: 12px;
+    }
+  }
+</style>

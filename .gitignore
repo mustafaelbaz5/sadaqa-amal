@@ -1,0 +1,11 @@
+# صور فيها وجوه أشخاص آخرين (docs/02، T-07)
+assets/photos/dr-amal-original.png
+assets/photos/previous/
+
+# لقطات المراجعة، يعاد إنتاجها
+cook/stills/
+
+node_modules/
+dist/
+.astro/
+.env*

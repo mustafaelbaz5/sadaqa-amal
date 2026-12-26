@@ -1,0 +1,25 @@
+---
+import Ayah from '@/components/home/Ayah.astro';
+import DailyDua from '@/components/home/DailyDua.astro';
+import Dedication from '@/components/home/Dedication.astro';
+import Dua from '@/components/home/Dua.astro';
+import Hero from '@/components/home/Hero.astro';
+import Sections from '@/components/home/Sections.astro';
+import Share from '@/components/home/Share.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base quran overlayHeader>
+  <Hero />
+  {/* ما تحت أول شاشة لا يُخطَّط عند التحميل: تخطيط نصوصه العربية كان أطول مهمة على الموبايل */}
+  <div class="draw-later" style="--later-h: 3000px">
+    <Ayah />
+    <div class="surface-ivory">
+      <Dua />
+      <DailyDua />
+      <Dedication />
+      <Sections />
+      <Share />
+    </div>
+  </div>
+</Base>

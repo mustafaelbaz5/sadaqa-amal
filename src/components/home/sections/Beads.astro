@@ -1,0 +1,217 @@
+---
+import { angleOf, COUNT, FIRST_GAP, pointAt } from './beads';
+
+const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_GAP)));
+---
+
+<bead-card data-ambient data-rise="left">
+  <a href="/tasbeeh">
+    <span class="string" aria-hidden="true">
+      <svg viewBox="0 0 160 200" focusable="false">
+        <defs>
+          <radialGradient id="bead-shade" cx="0.36" cy="0.32" r="0.7">
+            <stop offset="0" stop-color="#e3b86c" />
+            <stop offset="0.45" stop-color="#7a5316" />
+            <stop offset="1" stop-color="#3f2a0a" />
+          </radialGradient>
+        </defs>
+        <ellipse class="cord" cx="80" cy="82" rx="58" ry="68" />
+        {beads.map((p) => <circle class="bead" cx={p.x} cy={p.y} r="8.6" />)}
+      </svg>
+      {/* الشاهد والشرّابة: رسم منفصل فوق الخيط ليتمايل وحده */}
+      <svg class="drop" viewBox="0 0 160 200" focusable="false">
+        <path class="cord" d="M80 150v20" />
+        <path class="tassel" d="M80 172L72 196M80 172L76 198M80 172V199M80 172L84 198M80 172L88 196" />
+        <circle cx="80" cy="150" r="7" fill="url(#bead-shade)" />
+        <rect x="75.5" y="156" width="9" height="17" rx="4" fill="url(#bead-shade)" />
+      </svg>
+    </span>
+    <span class="title">المسبحة</span>
+    <span class="text">سبّح في أي وقت</span>
+  </a>
+</bead-card>
+
+<style>
+  bead-card {
+    display: block;
+    min-width: 0;
+  }
+  a {
+    --focus-color: var(--color-bronze);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 1rem 1rem 1rem;
+    border-radius: 4px;
+    background: #ecd9b6;
+    /* السحب الأفقي يحرك الحبات، والرأسي يمرر الصفحة */
+    touch-action: pan-y;
+  }
+  .string {
+    position: relative;
+    display: block;
+    height: 9.5rem;
+    margin-bottom: 0.5rem;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .drop {
+    position: absolute;
+    inset: 0;
+    /* نقطة تعليق الشاهد: y=150 من 200 */
+    transform-origin: 50% 75%;
+    animation: sway 5s ease-in-out infinite;
+  }
+  @keyframes sway {
+    25% {
+      transform: rotate(5deg);
+    }
+    75% {
+      transform: rotate(-5deg);
+    }
+  }
+  .cord {
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.4;
+  }
+  .tassel {
+    stroke: var(--color-bronze);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .bead {
+    fill: url(#bead-shade);
+  }
+  .title {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.625rem;
+    line-height: 1.5;
+  }
+  .text {
+    display: block;
+    font-size: 0.9375rem;
+  }
+  @media (min-width: 48rem) {
+    a {
+      padding: 1.5rem;
+    }
+    .string {
+      height: 13rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .string {
+      height: 19rem;
+      margin-block: auto;
+    }
+  }
+</style>
+
+<script>
+  import { angleOf, COUNT, FIRST_GAP, pointAt } from './beads';
+  import { reducedMotion } from '@/lib/motion';
+
+  const DRAG_STEP = 26;
+  const LOOP_MS = 2500;
+
+  class BeadCard extends HTMLElement {
+    #listeners = new AbortController();
+    #beads: SVGCircleElement[] = [];
+    #gap = FIRST_GAP;
+    #direction = -1;
+    #lastX = 0;
+    #timers: number[] = [];
+    #loop = 0;
+
+    connectedCallback(): void {
+      this.#listeners = new AbortController();
+      const { signal } = this.#listeners;
+      const link = this.querySelector('a')!;
+      this.#beads = [...this.querySelectorAll<SVGCircleElement>('.bead')];
+
+      link.addEventListener(
+        'pointerenter',
+        (event) => {
+          this.#lastX = event.clientX;
+          if (event.pointerType === 'mouse') this.#run(3);
+        },
+        { signal },
+      );
+      link.addEventListener(
+        'pointermove',
+        (event) => {
+          if (Math.abs(event.clientX - this.#lastX) < DRAG_STEP) return;
+          this.#lastX = event.clientX;
+          this.#slide();
+        },
+        { signal },
+      );
+      link.addEventListener('focus', () => link.matches(':focus-visible') && this.#run(3), { signal });
+      clearInterval(this.#loop);
+      this.#loop = window.setInterval(() => this.#tick(), LOOP_MS);
+    }
+
+    disconnectedCallback(): void {
+      this.#listeners.abort();
+      this.#timers.forEach(clearTimeout);
+      clearInterval(this.#loop);
+    }
+
+    /** حبة كل مرة ما دام القسم ظاهرًا والحركة مسموحة. data-visible يضبطه ambient.ts. */
+    #tick(): void {
+      const still = document.documentElement.hasAttribute('data-still') || reducedMotion();
+      if (!still && !document.hidden && this.hasAttribute('data-visible')) this.#slide();
+    }
+
+    #run(times: number): void {
+      this.#timers.forEach(clearTimeout);
+      this.#timers = Array.from({ length: times }, (_, i) => window.setTimeout(() => this.#slide(), i * 240));
+    }
+
+    /** حبة تعبر الفراغ، وما خلفها يلحق بها بالتتابع. */
+    #slide(): void {
+      const before = this.#gap;
+      if (before <= 5) this.#direction = 1;
+      else if (before >= COUNT - 4) this.#direction = -1;
+      this.#gap += this.#direction;
+
+      const moved = Math.min(before, this.#gap);
+      const from = angleOf(moved, before);
+      const to = angleOf(moved, this.#gap);
+      this.#place(moved, to);
+      if (reducedMotion()) return;
+
+      this.#animate(moved, [from, (from + to) / 2, to], to, 320, 0);
+      for (let k = 1; k <= 4; k++) {
+        const follower = moved - this.#direction * k;
+        if (follower < 0 || follower >= COUNT) break;
+        const home = angleOf(follower, this.#gap);
+        this.#animate(follower, [home, home + Math.sign(to - from) * (6 - k), home], home, 260, k * 55);
+      }
+    }
+
+    #place(bead: number, angle: number): void {
+      const { x, y } = pointAt(angle);
+      this.#beads[bead]!.setAttribute('cx', String(x));
+      this.#beads[bead]!.setAttribute('cy', String(y));
+    }
+
+    #animate(bead: number, angles: number[], rest: number, duration: number, delay: number): void {
+      const home = pointAt(rest);
+      const frames = angles.map((angle) => {
+        const { x, y } = pointAt(angle);
+        return { transform: `translate(${x - home.x}px, ${y - home.y}px)` };
+      });
+      this.#beads[bead]!.animate(frames, { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
+    }
+  }
+
+  if (!customElements.get('bead-card')) customElements.define('bead-card', BeadCard);
+</script>

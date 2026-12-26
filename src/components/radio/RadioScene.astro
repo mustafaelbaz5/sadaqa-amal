@@ -1,0 +1,97 @@
+---
+// مذياع قديم بعقد كعقود الموقع: مضيء وتخرج منه موجات هادئة.
+const slats = [70, 84, 98, 112, 126, 140, 154];
+---
+
+<div class="scene" data-ambient aria-hidden="true">
+  <span class="glow"></span>
+  <svg viewBox="0 0 320 200" focusable="false">
+    <g class="waves right">
+      <path d="M268 96q14 20 0 40" />
+      <path d="M284 84q24 32 0 64" />
+    </g>
+    <g class="waves left">
+      <path d="M52 96q-14 20 0 40" />
+      <path d="M36 84q-24 32 0 64" />
+    </g>
+    <path class="case" d="M70 184V84C70 46 112 40 142 28C152 23 157 17 160 10C163 17 168 23 178 28C208 40 250 46 250 84V184Z" />
+    <path class="inner" d="M80 174V86C80 56 116 50 146 37C153 33 157 29 160 24C163 29 167 33 174 37C204 50 240 56 240 86V174Z" />
+    <g class="grille">
+      {slats.map((y) => y < 130 && <path d={`M108 ${y}H212`} />)}
+    </g>
+    <rect class="dial" x="100" y="134" width="120" height="18" rx="9" />
+    <path class="ticks" d="M114 139v8M128 141v4M142 139v8M156 141v4M170 139v8M184 141v4M198 139v8" />
+    <path class="needle" d="M176 135v16" />
+    <circle class="knob" cx="116" cy="164" r="6" />
+    <circle class="knob" cx="204" cy="164" r="6" />
+    <path class="foot" d="M84 184v8M236 184v8" />
+  </svg>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    width: min(20rem, 100%);
+  }
+  svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: var(--color-lamp);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .case {
+    fill: var(--color-night-raised);
+  }
+  .inner,
+  .ticks {
+    opacity: 0.4;
+  }
+  .grille {
+    opacity: 0.55;
+  }
+  .dial {
+    fill: rgb(227 184 108 / 0.12);
+  }
+  .needle {
+    stroke: #fff0c6;
+    stroke-width: 2;
+  }
+  .glow {
+    position: absolute;
+    inset: 10% 8% 0;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.35), transparent);
+  }
+  .waves {
+    opacity: 0.6;
+    animation: wave 3200ms ease-in-out infinite;
+  }
+  .waves.right {
+    transform-origin: 268px 116px;
+  }
+  .waves.left {
+    transform-origin: 52px 116px;
+  }
+  @keyframes wave {
+    0% {
+      opacity: 0.15;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0.15;
+      transform: scale(0.94);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .waves {
+      animation: none;
+    }
+  }
+</style>

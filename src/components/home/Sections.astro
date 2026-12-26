@@ -1,0 +1,55 @@
+---
+import Beads from './sections/Beads.astro';
+import Mushaf from './sections/Mushaf.astro';
+import Rows from './sections/Rows.astro';
+import Sky from './sections/Sky.astro';
+---
+
+<div class="page-container sections">
+  <div class="mushaf" data-rise="card"><Mushaf /></div>
+  <div class="pair">
+    <Sky />
+    <Beads />
+  </div>
+  <Rows />
+</div>
+
+<style>
+  .sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-width: 44rem;
+    padding-bottom: 3.5rem;
+  }
+  .mushaf {
+    display: grid;
+    min-width: 0;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .sections {
+      max-width: 64rem;
+    }
+  }
+
+  /* المصحف بعرض الصفحة، وتحته النافذة والمسبحة والقائمة */
+  @media (min-width: 64rem) {
+    .sections {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: 1.5rem;
+      max-width: 70rem;
+    }
+    .mushaf {
+      grid-column: 1 / -1;
+    }
+    .pair {
+      display: contents;
+    }
+  }
+</style>

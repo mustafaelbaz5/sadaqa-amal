@@ -1,0 +1,64 @@
+---
+// زر أو رابط نصي واحد. مع href يصير رابطًا، وإلا زرًا (type="button").
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = (HTMLAttributes<'a'> | HTMLAttributes<'button'>) & {
+  variant?: 'primary' | 'quiet';
+  tone?: 'night' | 'ivory';
+};
+
+const { variant = 'quiet', tone = 'night', class: className, ...attrs } = Astro.props;
+const Tag = 'href' in attrs ? 'a' : 'button';
+---
+
+<Tag
+  {...(Tag === 'button' ? { type: 'button' } : {})}
+  {...attrs as Record<string, unknown>}
+  class:list={['action', variant, tone, className]}
+>
+  <slot />
+</Tag>
+
+<style>
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    text-underline-offset: 0.4em;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms;
+  }
+  .action:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .primary {
+    padding-inline: 1.5rem;
+    border-radius: 4px;
+    background: var(--color-lamp);
+    color: var(--color-night);
+    font-weight: 600;
+  }
+  .primary:hover {
+    background: #efca86;
+  }
+  .quiet:hover {
+    text-decoration: underline;
+  }
+  .quiet.night {
+    color: var(--color-ivory);
+  }
+  .quiet.ivory {
+    color: var(--color-bronze);
+  }
+  .ivory {
+    --focus-color: var(--color-bronze);
+  }
+  .action:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+</style>

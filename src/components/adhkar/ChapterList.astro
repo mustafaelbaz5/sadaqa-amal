@@ -1,0 +1,78 @@
+---
+// كل أبواب حصن المسلم مع بحث فوري في العناوين.
+import { hisnLinks } from '@/lib/adhkar';
+---
+
+<chapter-search>
+  <section aria-labelledby="chapters-title">
+    <h2 id="chapters-title">كل الأبواب</h2>
+    <label class="search">
+      <span class="sr-only">ابحث في الأبواب</span>
+      <input type="search" placeholder="ابحث في الأبواب" autocomplete="off" />
+    </label>
+    <p class="empty" role="status" data-empty></p>
+    <ul>
+      {hisnLinks.map(({ slug, title }) => (
+        <li><a href={`/adhkar/${slug}`}>{title}</a></li>
+      ))}
+    </ul>
+  </section>
+</chapter-search>
+
+<style>
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1.7;
+  }
+  input {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 0.5rem;
+    padding-inline: 1rem;
+    background: #fdf7ec;
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 4px;
+  }
+  input::placeholder {
+    color: var(--color-bronze);
+  }
+  :global(html:not(.js)) .search {
+    display: none;
+  }
+  .empty:not(:empty) {
+    margin-top: 1rem;
+    color: var(--color-bronze);
+  }
+  ul {
+    margin-top: 0.75rem;
+  }
+  li {
+    break-inside: avoid;
+    border-bottom: 1px solid rgb(122 83 22 / 0.22);
+  }
+  li[hidden] {
+    display: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-block: 0.375rem;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+  @media (min-width: 48rem) {
+    ul {
+      columns: 2;
+      column-gap: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  import './chapter-search';
+</script>

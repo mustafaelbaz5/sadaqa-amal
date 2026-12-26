@@ -1,0 +1,370 @@
+@import "tailwindcss";
+@import "@fontsource/aref-ruqaa/arabic-700.css";
+@import "@fontsource-variable/readex-pro/wght.css";
+@import "@fontsource/scheherazade-new/arabic-400.css";
+
+@theme {
+  --color-night: #071a30;
+  --color-night-raised: #10294a;
+  --color-lamp: #e3b86c;
+  --color-ivory: #f6ebda;
+  --color-bronze: #7a5316;
+  --color-mist: #a9b6c8;
+
+  --font-display: "Aref Ruqaa", "Ruqaa Fallback", "Ruqaa Fallback Android", serif;
+  --font-ui: "Readex Pro Variable", "Readex Fallback", "Readex Fallback Android", sans-serif;
+  --font-dua: "Scheherazade New", "Scheherazade Fallback", "Scheherazade Fallback Android", serif;
+  /* خط المجمع وحده: لا تضف خطًا بديلًا */
+  --font-quran: "UthmanicHafs1Ver18";
+
+  --text-title: clamp(2.75rem, 1.5rem + 5.3vw, 5.5rem);
+}
+
+/* حاوية الصفحة: هامش 20px */
+/* لا يُرسم إلا قرب الشاشة. بعد رجوع أو reload يُرسم كله، حتى يعود موضع التمرير مضبوطًا.
+   --later-h: ارتفاع تقديري. ما يخرج عن حدود العنصر يُقص */
+@utility draw-later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--later-h, 26rem);
+  html.returned & {
+    content-visibility: visible;
+  }
+}
+
+@utility page-container {
+  width: 100%;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* سطح القراءة العاجي */
+@utility surface-ivory {
+  background-color: var(--color-ivory);
+  color: var(--color-night);
+  --focus-color: var(--color-bronze);
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-title);
+  line-height: 1.35;
+}
+
+/* يتحكم الزائر في الحجم بتغيير --quran-size (من 22 إلى 44px) */
+@utility type-quran {
+  font-size: var(--quran-size, 1.75rem);
+  line-height: 2.1;
+}
+
+@utility type-dua {
+  font-family: var(--font-dua);
+  font-size: 1.5rem;
+  line-height: 2;
+}
+
+/* خط محلي بمقاييس خط الموقع يُرسم به النص حتى يصل، فلا تقفز الأسطر عند التبديل.
+   size-adjust = نسبة العرضين على نص الموقع نفسه، والارتفاعان من ملف الخط. Arial وTimes على
+   Windows وiOS، وNoto على Android. ولا بديل لخط المصحف أبدًا (docs/04). */
+@font-face {
+  font-family: "Readex Fallback";
+  src: local("Arial");
+  font-weight: 100 500;
+  size-adjust: 127%;
+  ascent-override: 78.7%;
+  descent-override: 19.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Readex Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 501 900;
+  size-adjust: 138%;
+  ascent-override: 72.5%;
+  descent-override: 18.1%;
+  line-gap-override: 0%;
+}
+/* الأحرف اللاتينية (أسماء المواقع) أعرض بنسبة أقل من العربية */
+@font-face {
+  font-family: "Readex Fallback";
+  src: local("Arial");
+  font-weight: 100 500;
+  unicode-range: U+0041-005A, U+0061-007A;
+  size-adjust: 109%;
+  ascent-override: 91.7%;
+  descent-override: 22.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Readex Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 501 900;
+  unicode-range: U+0041-005A, U+0061-007A;
+  size-adjust: 104%;
+  ascent-override: 96.2%;
+  descent-override: 24.0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Readex Fallback Android";
+  src: local("Noto Naskh Arabic"), local("NotoNaskhArabic");
+  font-weight: 100 500;
+  size-adjust: 121%;
+  ascent-override: 82.6%;
+  descent-override: 20.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Readex Fallback Android";
+  src: local("Noto Naskh Arabic Bold"), local("NotoNaskhArabic-Bold");
+  font-weight: 501 900;
+  size-adjust: 123.5%;
+  ascent-override: 81.0%;
+  descent-override: 20.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Ruqaa Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT");
+  font-weight: 100 900;
+  size-adjust: 94.5%;
+  ascent-override: 129.2%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Ruqaa Fallback Android";
+  src: local("Noto Naskh Arabic Bold"), local("NotoNaskhArabic-Bold");
+  font-weight: 100 900;
+  size-adjust: 83.7%;
+  ascent-override: 145.9%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Scheherazade Fallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  font-weight: 100 900;
+  size-adjust: 112%;
+  ascent-override: 119.9%;
+  descent-override: 62.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Scheherazade Fallback Android";
+  src: local("Noto Naskh Arabic"), local("NotoNaskhArabic");
+  font-weight: 100 900;
+  size-adjust: 104%;
+  ascent-override: 129.1%;
+  descent-override: 67.0%;
+  line-gap-override: 0%;
+}
+
+/* يُحمَّل من خادم Quran Foundation ولا يُستضاف عندنا (docs/04) */
+@font-face {
+  font-family: "UthmanicHafs1Ver18";
+  src: url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");
+  font-display: block;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  /* على main لا body: قيمة body تنتقل إلى الـviewport فلا تقص ضوء الفانوس */
+  main {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-color, var(--color-lamp));
+    outline-offset: 2px;
+  }
+}
+
+/* لا تظهر آية بغير خط المجمع */
+html.js:not(.quran-font-ready) .font-quran {
+  visibility: hidden;
+}
+
+/* الحركة الدائمة تتوقف خارج الشاشة وبطلب الزائر (src/lib/ambient.ts).
+   حركة التمرير (data-rise وdata-depth) يقودها التمرير نفسه فلا تُوقَف مؤقتًا */
+[data-ambient]:not([data-visible]),
+[data-ambient]:not([data-visible]) *,
+html[data-still] [data-ambient],
+html[data-still] [data-ambient] * {
+  &:not([data-rise], [data-depth]),
+  &::before,
+  &::after {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---- حركة التمرير (D-24): أداة واحدة، data-rise="النوع". transform وopacity فقط.
+   لا تُوضع على نص قرآني أو دعاء أو حديث ولا على عنصر يحتويه.
+   تكتمل وأعلى العنصر في الثلث الأسفل من الشاشة. بلا دعم المتصفح يظهر كل شيء في مكانه ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-still]) [data-rise]:not(:focus-within) {
+      /* longhands: المصغّر يطوي timeline داخل shorthand فيرفضه المتصفح. 1ms يلزم Firefox */
+      animation-name: rise;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 28svh;
+    }
+    html:not([data-still]) [data-rise="card"]:not(:focus-within) {
+      animation-name: rise-card;
+    }
+    /* right وleft وrow أقل من هامش الصفحة (20px) فلا يخرج شيء من الشاشة */
+    html:not([data-still]) [data-rise="right"]:not(:focus-within) {
+      animation-name: rise-right;
+    }
+    html:not([data-still]) [data-rise="left"]:not(:focus-within),
+    html:not([data-still]) [data-rise="row"]:not(:focus-within) {
+      animation-name: rise-left;
+    }
+    html:not([data-still]) li[data-rise="row"]:nth-child(even):not(:focus-within) {
+      animation-range: cover 5svh cover 31svh;
+    }
+    /* بلا شفافية: لنص قد يكون في أول شاشة */
+    html:not([data-still]) [data-rise="lift"]:not(:focus-within) {
+      animation-name: rise-lift;
+    }
+    html:not([data-still]) [data-rise="spread"] {
+      animation-name: rise-spread;
+    }
+    html:not([data-still]) [data-rise="crown"] {
+      transform-origin: 50% 100%;
+      animation-name: rise-crown;
+    }
+    html:not([data-still]) [data-rise="turn"] {
+      animation-name: rise-turn;
+    }
+    html:not([data-still]) [data-rise="place"]:not(:focus-within) {
+      animation-name: rise-place;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes rise-card {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+}
+@keyframes rise-right {
+  from {
+    opacity: 0;
+    transform: translate(18px, 24px);
+  }
+}
+@keyframes rise-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes rise-lift {
+  from {
+    transform: translateY(20px);
+  }
+}
+@keyframes rise-spread {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise-crown {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes rise-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-135deg) scale(0.5);
+  }
+}
+@keyframes rise-place {
+  from {
+    opacity: 0;
+    transform: translateY(32px) rotate(-3deg) scale(0.94);
+  }
+}
+
+/* ---- التنقل بين الصفحات: الرأس في مكانه ويتبدل بلا ومضة، وعلامة الصفحة الحالية تنزلق ---- */
+.site-header {
+  view-transition-name: site-header;
+}
+/* الرأس يُرسم في موضعه الجديد مباشرة ولا يطير من موضع التمرير القديم */
+::view-transition-group(site-header) {
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation-duration: 200ms;
+}
+::view-transition-group(nav-mark) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+html[data-still]::view-transition-group(*),
+html[data-still]::view-transition-old(*),
+html[data-still]::view-transition-new(*) {
+  animation: none !important;
+}
+
+@keyframes page-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes page-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes page-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes page-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+/* الروابط الداخلية تتمرر بسلاسة. focus-within: بعد تفاعل الزائر فقط */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]):focus-within {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

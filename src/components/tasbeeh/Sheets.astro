@@ -1,0 +1,198 @@
+---
+import Action from '@/components/Action.astro';
+import { tasbeeh } from '@/lib/content';
+import Sheet from './Sheet.astro';
+import { CUSTOM_MAX, TARGETS } from './state';
+---
+
+<Sheet name="dhikr" title="اختر الذكر">
+  <ul class="dhikr-list" data-dhikr-list>
+    {tasbeeh.map((text) => (
+      <li><button type="button" class="choice" data-choice data-preset aria-pressed="false">{text}</button></li>
+    ))}
+    <li data-custom-item hidden><button type="button" class="choice" data-choice aria-pressed="false"></button></li>
+  </ul>
+  <Action class="custom-open" data-custom-open>ذكر آخر</Action>
+  <form class="custom-form" data-custom-form novalidate hidden>
+    <label for="custom-dhikr">اكتب الذكر</label>
+    <div class="custom-row">
+      <input id="custom-dhikr" data-custom-input required maxlength={CUSTOM_MAX} autocomplete="off" dir="auto" />
+      <Action type="submit" variant="primary">حفظ</Action>
+    </div>
+  </form>
+  <Action class="dismiss" data-close>إلغاء</Action>
+</Sheet>
+
+<Sheet name="target" title="الهدف">
+  <div class="targets" role="group" aria-label="الهدف">
+    {TARGETS.map((value) => (
+      <button type="button" class="target" data-target={value ?? 'open'} aria-pressed="false">{value ?? 'مفتوح'}</button>
+    ))}
+  </div>
+  <label class="vibrate" data-vibrate-row hidden>
+    <span>اهتزاز عند الاكتمال</span>
+    <input type="checkbox" role="switch" data-vibrate />
+  </label>
+  <Action class="dismiss" data-close>إلغاء</Action>
+</Sheet>
+
+<Sheet name="reset" title="تصفير العداد؟ لن تستطيع التراجع.">
+  <div class="confirm">
+    <Action variant="primary" data-reset-confirm>تصفير</Action>
+    <Action class="cancel" data-close autofocus>إلغاء</Action>
+  </div>
+</Sheet>
+
+<style>
+  .choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 52px;
+    padding-block: 0.125rem;
+    font-family: var(--font-dua);
+    font-size: 1.5rem;
+    line-height: 1.8;
+    text-align: start;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid rgb(246 235 218 / 0.1);
+    cursor: pointer;
+  }
+  .choice:hover {
+    color: var(--color-lamp);
+  }
+  /* الذكر المختار: ضوء صغير بجانبه */
+  .choice[aria-pressed='true'] {
+    color: var(--color-lamp);
+  }
+  .choice[aria-pressed='true']::after {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 4px;
+    border-radius: 50%;
+    background: var(--color-lamp);
+    box-shadow: 0 0 12px 3px rgb(227 184 108 / 0.55);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .custom-form {
+    padding-top: 0.75rem;
+  }
+  .custom-form label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-mist);
+    font-size: 0.9375rem;
+  }
+  .custom-row {
+    display: flex;
+    gap: 0.75rem;
+  }
+  input:not([type]) {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 0.75rem;
+    background: var(--color-night);
+    border: 1px solid rgb(169 182 200 / 0.5);
+    border-radius: 4px;
+    font-family: var(--font-dua);
+    font-size: 1.375rem;
+  }
+
+  input:not([type]):focus-visible {
+    outline-offset: -1px;
+  }
+
+  .targets {
+    display: flex;
+    border: 1px solid rgb(227 184 108 / 0.35);
+    border-radius: 8px;
+  }
+  .target {
+    flex: 1;
+    min-height: 56px;
+    margin: 4px;
+    border-radius: 4px;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .target[aria-pressed='true'] {
+    background: var(--color-lamp);
+    color: var(--color-night);
+    font-weight: 600;
+  }
+
+  .vibrate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    margin-top: 0.75rem;
+    cursor: pointer;
+  }
+  .vibrate input {
+    appearance: none;
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--color-night);
+    border: 1px solid var(--color-mist);
+    cursor: pointer;
+  }
+  .vibrate input::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-mist);
+    transition: transform 150ms;
+  }
+  .vibrate input:checked {
+    border-color: var(--color-lamp);
+  }
+  .vibrate input:checked::before {
+    background: var(--color-lamp);
+    transform: translateX(-20px);
+  }
+
+  .confirm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+  .confirm :global(.action) {
+    min-height: 48px;
+  }
+  .confirm :global(.cancel) {
+    border: 1px solid rgb(246 235 218 / 0.3);
+    border-radius: 4px;
+  }
+
+  :global(.action.custom-open) {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 52px;
+    color: var(--color-lamp);
+  }
+  :global(.action.dismiss) {
+    display: flex;
+    width: 100%;
+    margin-top: 0.5rem;
+    color: var(--color-mist);
+  }
+</style>

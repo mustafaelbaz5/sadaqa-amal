@@ -1,0 +1,137 @@
+---
+import ArchHead from '@/components/duas/ArchHead.astro';
+import DuaEntry from '@/components/duas/DuaEntry.astro';
+import { duasDeceased, duasNabawi, duasQuran, getSurah } from '@/lib/content';
+import Base from '@/layouts/Base.astro';
+
+const originals = duasDeceased.original;
+const original = (id: string) => originals.find((item) => item.id === id)!;
+const feminine = duasDeceased.feminine.map((item) => ({
+  id: item.id,
+  text: item.text,
+  source: item.label,
+  original: original(item.of),
+}));
+// ما ليس له صيغة مؤنثة يُعرض كما هو
+const general = originals.filter((item) => !duasDeceased.feminine.some((f) => f.of === item.id));
+const categories = [...new Set(duasNabawi.map((item) => item.category))];
+const tabs = [
+  { id: 'deceased', label: 'للمتوفاة' },
+  { id: 'quran', label: 'قرآنية' },
+  { id: 'nabawi', label: 'نبوية' },
+];
+---
+
+<Base title="الأدعية — صدقة جارية" tone="ivory" quran>
+  <duas-page>
+    <div class="page-container duas">
+      <ArchHead title="الأدعية" />
+
+      <ul class="tabs" data-tabs>
+        {tabs.map(({ id, label }) => (
+          <li><a href={`#${id}`} data-tab>{label}</a></li>
+        ))}
+      </ul>
+
+      <section id="deceased" class="panel" data-panel>
+        <h2>للمتوفاة</h2>
+        {feminine.map((dua) => <DuaEntry {...dua} />)}
+        {general.map(({ id, text, source }) => <DuaEntry id={id} text={text} source={source} />)}
+      </section>
+
+      <section id="quran" class="panel" data-panel>
+        <h2>قرآنية</h2>
+        {duasQuran.map(({ surah, ayah, text }) => (
+          <DuaEntry id={`${surah}-${ayah}`} text={text} source="" quran={{ surah, ayah, name: getSurah(surah).name }} />
+        ))}
+      </section>
+
+      <section id="nabawi" class="panel" data-panel>
+        <h2>نبوية</h2>
+        {categories.map((category) => (
+          <div class="category">
+            <h3>{category}</h3>
+            {duasNabawi
+              .filter((item) => item.category === category)
+              .map((item) => (
+                <DuaEntry id={item.id} text={item.text} source={item.grade ? `${item.source}، ${item.grade}` : item.source} />
+              ))}
+          </div>
+        ))}
+      </section>
+      <p class="sr-only" aria-live="polite" data-status></p>
+    </div>
+  </duas-page>
+</Base>
+
+<script>
+  import '@/components/duas/duas-page';
+</script>
+
+<style>
+  .duas {
+    max-width: 44rem;
+    padding-block: 1.5rem 3.5rem;
+    --quran-size: 1.75rem;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 1.5rem;
+    border-bottom: 1px solid rgb(122 83 22 / 0.35);
+  }
+  .tabs a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    font-size: 1.125rem;
+    color: var(--color-bronze);
+  }
+  .tabs a[aria-selected='true'] {
+    color: var(--color-night);
+    font-weight: 600;
+  }
+  /* ضوء الفانوس تحت التبويب المختار */
+  .tabs a::after {
+    content: '';
+    position: absolute;
+    inset: auto 12% -2px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--color-bronze);
+    transform: scaleX(0);
+    transition: transform 220ms ease-out;
+  }
+  .tabs a[aria-selected='true']::after {
+    transform: scaleX(1);
+  }
+  .panel {
+    scroll-margin-top: 8rem;
+  }
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.7;
+  }
+  h2 {
+    margin-top: 2.5rem;
+    font-size: 2rem;
+  }
+  h3 {
+    margin-top: 2rem;
+    font-size: 1.625rem;
+    color: var(--color-bronze);
+    text-align: center;
+  }
+  /* مع JS يغني التبويب عن عنوان القسم */
+  :global(html.js) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

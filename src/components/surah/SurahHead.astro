@@ -1,0 +1,147 @@
+---
+import { reciters, surahUrl } from '@/lib/reciters';
+
+interface Props {
+  name: string;
+  surah: number;
+}
+
+const { name, surah } = Astro.props;
+---
+
+<div class="head">
+  <div class="niche">
+    <svg class="arch" viewBox="0 0 320 96" aria-hidden="true" focusable="false">
+      <path d="M0 95H64V68C64 36 110 32 138 20C150 15 157 9 160 2C163 9 170 15 182 20C210 32 256 36 256 68V95H320" />
+      <path class="inner" d="M72 95V69C72 43 114 39 141 27C151 22 157 18 160 13C163 18 169 22 179 27C206 39 248 43 248 69V95" />
+    </svg>
+    <h1 class="name font-quran">{name}</h1>
+  </div>
+  <div class="controls">
+  {/* بلا JS رابط مباشر للملف */}
+  <surah-listen data-surah={surah}>
+    <a class="listen" href={surahUrl(reciters[0], surah)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.500v13l11-6.500z" /><path class="pause" d="M8 6v12M16 6v12" /></svg>
+      <span data-label>استماع</span>
+    </a>
+  </surah-listen>
+  <div class="size" role="group" aria-label="حجم الخط">
+    <button type="button" class="step" data-size-step="-2" aria-label="تصغير">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+    </button>
+    <span class="size-label" aria-hidden="true">حجم الخط</span>
+    <button type="button" class="step" data-size-step="2" aria-label="تكبير">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+    </button>
+  </div>
+  </div>
+</div>
+
+<script>
+  import '@/components/player/surah-listen';
+</script>
+
+<style>
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 20px 0.5rem;
+    text-align: center;
+  }
+  .niche {
+    position: relative;
+    width: min(20rem, 100%);
+  }
+  .arch {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.25;
+  }
+  .inner {
+    opacity: 0.35;
+  }
+  /* الاسم داخل العقد، فوق قاعدته */
+  .name {
+    position: absolute;
+    inset: auto 0 0;
+    font-size: 2rem;
+    line-height: 1.9;
+    white-space: nowrap;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .listen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 6.5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid rgb(122 83 22 / 0.45);
+    border-radius: 999px;
+    color: var(--color-bronze);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .listen:hover {
+    background: rgb(122 83 22 / 0.1);
+  }
+  .listen svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .listen .pause,
+  .listen:global([data-playing]) .play {
+    display: none;
+  }
+  .listen:global([data-playing]) .pause {
+    display: inline;
+    stroke-width: 2.5;
+  }
+  .size {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-bronze);
+    font-size: 0.875rem;
+  }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .step:hover:not(:disabled) {
+    background: rgb(122 83 22 / 0.1);
+  }
+  .step:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+  .step svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+</style>

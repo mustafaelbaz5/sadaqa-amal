@@ -1,0 +1,26 @@
+---
+// رمز وقت الباب المميز. زخرفة فقط.
+const shapes: Record<string, string> = {
+  morning: 'M14 34a10 10 0 0 1 20 0M4 34h40M24 18v-8M13 23l-5-5M35 23l5-5',
+  evening: 'M30 8a15 15 0 1 0 10 25A14 14 0 0 1 30 8zM10 9v6M7 12h6',
+  sleep: 'M12 30a14 14 0 0 0 24 4 16 16 0 0 1-18-20 14 14 0 0 0-6 16zM30 10h9l-9 10h9',
+  waking: 'M24 6v6M12 36h24M16 36V26a8 8 0 0 1 16 0v10M8 18l5 4M40 18l-5 4',
+  'after-prayer': 'M8 42V22C8 14 18 12 24 4c6 8 16 10 16 18v20M4 42h40M17 42V30c0-4 4-5 7-9 3 4 7 5 7 9v12',
+};
+const { slug } = Astro.props as { slug: string };
+---
+
+<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d={shapes[slug]} /></svg>
+
+<style>
+  svg {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

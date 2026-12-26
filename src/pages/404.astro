@@ -1,0 +1,41 @@
+---
+import Action from '@/components/Action.astro';
+import HangingLantern from '@/components/lantern/HangingLantern.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="الصفحة غير موجودة — صدقة جارية" noindex>
+  <div class="page-container lost">
+    <div class="lamp"><HangingLantern size="clamp(12rem, 34dvh, 17rem)" chain="6rem" /></div>
+    <h1>الصفحة غير موجودة</h1>
+    <p>قد يكون الرابط تغيّر أو كُتب خطأ.</p>
+    <Action variant="primary" href="/">العودة إلى الرئيسية</Action>
+  </div>
+</Base>
+
+<style>
+  .lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: clip;
+    padding-bottom: 3.5rem;
+    text-align: center;
+  }
+  /* الفانوس مطفأ: يتدلى من رأس الصفحة بلا ضوء */
+  .lamp {
+    --light: 0;
+    padding-top: 3rem;
+  }
+  h1 {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem);
+    line-height: 1.6;
+  }
+  p {
+    margin-bottom: 1.5rem;
+    color: var(--color-mist);
+  }
+</style>

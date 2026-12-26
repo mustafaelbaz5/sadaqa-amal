@@ -1,0 +1,26 @@
+---
+import SectionLinks from '@/components/SectionLinks.astro';
+import ChapterList from '@/components/adhkar/ChapterList.astro';
+import Featured from '@/components/adhkar/Featured.astro';
+import ArchHead from '@/components/duas/ArchHead.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="الأذكار — صدقة جارية" tone="ivory">
+  <SectionLinks />
+  <div class="page-container adhkar">
+    <ArchHead title="الأذكار" />
+    <Featured />
+    <ChapterList />
+  </div>
+</Base>
+
+<style>
+  .adhkar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    max-width: 48rem;
+    padding-block: 1.5rem 3.5rem;
+  }
+</style>

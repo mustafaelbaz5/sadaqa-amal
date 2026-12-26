@@ -1,0 +1,69 @@
+{
+ "featured": [
+  {
+   "slug": "morning",
+   "title": "أذكار الصباح",
+   "from": "adhkar-seen.json",
+   "types": [
+    0,
+    1
+   ]
+  },
+  {
+   "slug": "evening",
+   "title": "أذكار المساء",
+   "from": "adhkar-seen.json",
+   "types": [
+    0,
+    2
+   ]
+  },
+  {
+   "slug": "after-prayer",
+   "title": "بعد الصلاة",
+   "from": "adhkar-hisn-official.json",
+   "chapter": 25
+  },
+  {
+   "slug": "sleep",
+   "title": "النوم",
+   "from": "adhkar-hisn-official.json",
+   "chapter": 28
+  },
+  {
+   "slug": "waking",
+   "title": "الاستيقاظ",
+   "from": "adhkar-hisn-official.json",
+   "chapter": 1
+  }
+ ],
+ "hide_chapters": [
+  27
+ ],
+ "hide_reason": "مكرر مع أذكار الصباح والمساء من Seen-Arabic",
+ "count_steps": {
+  "66": [
+   3,
+   1
+  ],
+  "67": [
+   3,
+   1
+  ],
+  "69": [
+   33,
+   33,
+   33,
+   1
+  ],
+  "106": [
+   33,
+   33,
+   34
+  ],
+  "148": [
+   7
+  ]
+ },
+ "count_steps_note": "مأخوذة من الأعداد المكتوبة داخل نص الذكر نفسه، لأن حقل repeat لا يعبّر عنها"
+}

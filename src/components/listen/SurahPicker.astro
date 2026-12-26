@@ -1,0 +1,231 @@
+---
+import { surahs } from '@/lib/content';
+import { ayahCount } from '@/lib/quran-meta';
+import { availableSurahs, reciters, surahUrl } from '@/lib/reciters';
+
+const [first, ...others] = reciters;
+---
+
+<section aria-labelledby="listen-surahs">
+  <h2 id="listen-surahs">السورة</h2>
+
+  <div class="field" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></svg>
+    <input type="search" aria-label="ابحث عن سورة" placeholder="ابحث عن سورة" autocomplete="off" enterkeyhint="search" data-search />
+  </div>
+  <p class="empty" role="status" data-empty hidden>لا توجد نتائج. جرّب كلمة أقصر.</p>
+  <noscript><p class="note">{first.name}</p></noscript>
+
+  {/* بلا JS: كل سطر رابط مباشر للملف */}
+  <ol class="surahs">
+    {surahs.map((surah) => (
+      <li data-item>
+        <a href={surahUrl(first, surah.n)} data-surah-row={surah.n} data-name={surah.name}>
+          <span class="number">{surah.n}</span>
+          <span class="name">{surah.name}</span>
+          <span class="meta">{surah.type}، {ayahCount(surah.ayahs.length)}</span>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <noscript>
+    {others.map((reciter) => (
+      <details>
+        <summary>{reciter.name}</summary>
+        <p class="numbers">
+          {availableSurahs(reciter).map((n) => (
+            <a href={surahUrl(reciter, n)} aria-label={surahs[n - 1].name}>{n}</a>
+          ))}
+        </p>
+      </details>
+    ))}
+  </noscript>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: 0.5rem;
+    color: var(--color-bronze);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .field {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 36rem;
+    padding-inline: 1rem;
+    border: 1px solid rgb(122 83 22 / 0.5);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.45);
+  }
+  :global(html.js) .field {
+    display: flex;
+  }
+  .field:focus-within {
+    border-color: transparent;
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 2px;
+  }
+  .field svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    background: transparent;
+    /* 16px على الأقل: أقل منها يكبّر iOS الصفحة */
+    font-size: 1rem;
+  }
+  input:focus-visible {
+    outline: none;
+  }
+  input::placeholder {
+    color: var(--color-bronze);
+  }
+  .empty,
+  .note {
+    margin-top: 1rem;
+    color: var(--color-bronze);
+  }
+
+  .surahs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+    column-gap: 2rem;
+    margin-top: 0.5rem;
+  }
+  li {
+    border-bottom: 1px solid rgb(122 83 22 / 0.2);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 77px;
+  }
+  .surahs a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    min-height: 76px;
+    padding: 0.25rem;
+    border-radius: 8px;
+  }
+  /* نجمة المصحف الثمانية حول رقم السورة، كما في فهرس القراءة */
+  .number {
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%237A5316' stroke-opacity='.6'%3E%3Cpath d='M24 2l6.5 6.5H39.500v9L46 24l-6.500 6.500v9h-9L24 46l-6.500-6.500h-9v-9L2 24l6.500-6.500v-9h9z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .name {
+    font-family: var(--font-dua);
+    font-size: 1.625rem;
+    line-height: 1.6;
+  }
+  .meta {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 0.8125rem;
+    color: var(--color-bronze);
+  }
+  @media (hover: hover) {
+    .surahs a:hover {
+      background-color: rgb(122 83 22 / 0.07);
+    }
+  }
+  .surahs a[aria-current] {
+    background: rgb(227 184 108 / 0.3);
+  }
+
+  /* حركة الصوت بجانب السورة الجارية: transform فقط */
+  .wave {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    width: 18px;
+    height: 20px;
+    visibility: hidden;
+  }
+  a[aria-current] .wave {
+    visibility: visible;
+  }
+  i {
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-bronze);
+    transform: scaleY(0.4);
+    transform-origin: bottom;
+    animation: wave 900ms ease-in-out infinite alternate paused;
+  }
+  i:nth-child(2) {
+    animation-delay: -600ms;
+  }
+  i:nth-child(3) {
+    animation-delay: -300ms;
+  }
+  a[data-playing] i {
+    animation-play-state: running;
+  }
+  @keyframes wave {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  :global(html[data-still]) a[data-playing] i {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    i {
+      animation: none !important;
+    }
+    i:nth-child(2) {
+      transform: scaleY(0.9);
+    }
+    i:nth-child(3) {
+      transform: scaleY(0.65);
+    }
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .numbers a {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid rgb(122 83 22 / 0.35);
+    border-radius: 8px;
+  }
+</style>

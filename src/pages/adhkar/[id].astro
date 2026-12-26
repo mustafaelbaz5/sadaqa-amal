@@ -1,0 +1,164 @@
+---
+import Action from '@/components/Action.astro';
+import Dhikr from '@/components/adhkar/Dhikr.astro';
+import { chapters } from '@/lib/adhkar';
+import Base from '@/layouts/Base.astro';
+
+export function getStaticPaths() {
+  return chapters.map((chapter, i) => ({
+    params: { id: chapter.slug },
+    props: { chapter, next: chapters[i + 1]?.slug },
+  }));
+}
+
+const { chapter, next } = Astro.props;
+// خط المصحف لا يُطلب إلا في باب فيه آيات
+const quran = chapter.items.some((item) => item.parts.some((part) => part.quran));
+---
+
+<Base title={`${chapter.title} — صدقة جارية`} tone="ivory" quran={quran}>
+  <adhkar-chapter data-slug={chapter.slug}>
+    <div class="page-container chapter">
+      <a class="back" href="/adhkar">الأذكار</a>
+      <h1>{chapter.title}</h1>
+    </div>
+
+    <div class="progress">
+      <div class="page-container chapter">
+        <p>تم <span data-completed>0</span> من {chapter.items.length}</p>
+        <span class="track" aria-hidden="true"><span></span></span>
+      </div>
+    </div>
+
+    <div class="page-container chapter">
+      {chapter.items.map((dhikr) => <Dhikr dhikr={dhikr} />)}
+
+      <div class="end">
+        <p class="finished">اكتمل الباب</p>
+        <Action tone="ivory" class="reset" data-reset>إعادة العد</Action>
+        {next && <Action variant="primary" href={`/adhkar/${next}`} data-next>الباب التالي</Action>}
+      </div>
+      <p class="sr-only" role="status" data-announce></p>
+    </div>
+
+    <dialog aria-labelledby="reset-question">
+      <p id="reset-question">تصفير العداد؟ لن تستطيع التراجع.</p>
+      <div>
+        <Action tone="ivory" autofocus>إلغاء</Action>
+        <Action variant="primary" data-confirm>تصفير</Action>
+      </div>
+    </dialog>
+  </adhkar-chapter>
+</Base>
+
+<script>
+  import '@/components/adhkar/adhkar-chapter';
+</script>
+
+<style>
+  adhkar-chapter {
+    display: block;
+    padding-bottom: 3.5rem;
+  }
+  .chapter {
+    max-width: 44rem;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin-top: 0.5rem;
+    color: var(--color-bronze);
+  }
+  .back::before {
+    content: '›';
+    margin-inline-end: 0.5rem;
+    font-size: 1.25rem;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+    line-height: 1.7;
+    text-wrap: balance;
+  }
+  .progress {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-block: 0.5rem;
+    background: var(--color-ivory);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  /* النص يذوب تحت الشريط بدل أن يُقص ملاصقًا له */
+  .progress::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1.5rem;
+    background: linear-gradient(var(--color-ivory) 15%, rgb(246 235 218 / 0));
+    pointer-events: none;
+  }
+  .track {
+    display: block;
+    height: 3px;
+    margin-top: 0.25rem;
+    background: rgb(122 83 22 / 0.2);
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    background: var(--color-bronze);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: right;
+    transition: transform 220ms ease-out;
+  }
+  :global(html:not(.js)) .progress {
+    display: none;
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    padding-top: 2rem;
+  }
+  .finished {
+    display: none;
+    width: 100%;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    text-align: center;
+  }
+  adhkar-chapter[data-finished] .finished {
+    display: block;
+  }
+  .end :global(.reset) {
+    padding-inline: 1.5rem;
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 4px;
+  }
+  :global(html:not(.js)) .end :global(.reset) {
+    display: none;
+  }
+  dialog {
+    margin: auto;
+    max-width: min(22rem, calc(100% - 40px));
+    padding: 1.5rem;
+    background: #fdf7ec;
+    color: var(--color-night);
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 8px;
+  }
+  dialog::backdrop {
+    background: rgb(7 26 48 / 0.7);
+  }
+  dialog div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+</style>

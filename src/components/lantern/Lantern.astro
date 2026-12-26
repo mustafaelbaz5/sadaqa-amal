@@ -1,0 +1,162 @@
+---
+// فانوس نحاسي: صورتان SVG خارجيتان (./draw)، مطفأ وفوقه المضاء، ولهب وتوهج مستقلان.
+// الضوء يتحكم فيه opacity فقط عبر --light.
+
+interface Props {
+  /** ارتفاع الفانوس: رقم بالبكسل أو قيمة CSS. */
+  size?: number | string;
+  class?: string;
+  /** يبدأ مطفأ ثم تضيئه الصفحة بـ ignite(). لا تستخدمه دون استدعائها. */
+  opening?: boolean;
+}
+
+const { size = 320, class: className, opening = false } = Astro.props;
+const uid = `ln${crypto.randomUUID().slice(0, 8)}`;
+
+const height = typeof size === 'number' ? `${size}px` : size;
+---
+
+<lamp-light
+  class:list={['lantern', className]}
+  style={`--lantern-h: ${height}`}
+  data-opening={opening ? '' : undefined}
+  aria-hidden="true"
+>
+  <span class="glows" data-lit>
+    <span class="breath" data-breath>
+      <span class="glow glow-wide" data-glow></span>
+      <span class="glow glow-core" data-glow></span>
+    </span>
+  </span>
+  <span class="glow glow-flare" data-flare></span>
+
+  <img class="art" src="/lantern-off.svg" width="200" height="416" alt="" draggable="false" decoding="async" />
+  <img class="art" src="/lantern-lit.svg" width="200" height="416" alt="" draggable="false" decoding="async" data-lit />
+
+  <span class="flame" data-lit>
+    <span class="flame-body" data-flame>
+      <span class="flame-body" data-flicker>
+        <svg viewBox="66 210 68 68" focusable="false">
+          <defs>
+            <radialGradient id={`${uid}-halo`}>
+              <stop offset="0" stop-color="#fffef6" stop-opacity=".95" />
+              <stop offset=".4" stop-color="#ffeeb4" stop-opacity=".55" />
+              <stop offset="1" stop-color="#ffdd80" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id={`${uid}-flame`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff9d2e" />
+              <stop offset=".45" stop-color="#ffd768" />
+              <stop offset=".8" stop-color="#fffbe8" />
+              <stop offset="1" stop-color="#ffe9a0" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="244" r="34" fill={`url(#${uid}-halo)`} />
+          <path d="M100 222C103 232 110 239 110 249C110 257 105.5 261 100 261S90 257 90 249C90 239 98 234 100 222Z" fill={`url(#${uid}-flame)`} />
+          <ellipse cx="100" cy="252" rx="4" ry="7" fill="#fffef4" />
+        </svg>
+      </span>
+    </span>
+  </span>
+</lamp-light>
+
+<style>
+  .lantern {
+    position: relative;
+    display: inline-block;
+    height: var(--lantern-h);
+    aspect-ratio: 200 / 416;
+  }
+
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  [data-lit] {
+    opacity: var(--light, 1);
+  }
+
+  :global(html.js) .lantern[data-opening]:not([data-state]) [data-lit] {
+    opacity: 0;
+  }
+
+  /* موضع اللهب في إحداثيات الرسم (viewBox 0 -16 200 416) */
+  .flame {
+    position: absolute;
+    left: 33%;
+    top: 54.33%;
+    width: 34%;
+    aspect-ratio: 1;
+  }
+  .flame-body {
+    display: block;
+    transform-origin: 50% 68%;
+  }
+  .flame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* التوهج: تدرجان بلا blend. الذيل يميل للعنبري ليبقى دافئًا فوق الكحلي لا زيتيًا.
+     عرض الضوء يتحكم فيه --glow-spread. */
+  .glows,
+  .breath {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .breath {
+    display: block;
+    transform-origin: 50% 55%;
+  }
+
+  .glow {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .glow-wide {
+    inset: 8% calc(-1 * var(--glow-spread, 120%)) -40%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 164 40 / 0.46),
+      rgb(255 150 30 / 0.3) 22%,
+      rgb(255 136 24 / 0.14) 46%,
+      rgb(255 126 24 / 0.045) 70%,
+      transparent
+    );
+    transform-origin: 50% 40%;
+  }
+
+  .glow-core {
+    inset: 32% -55% 4%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 204 96 / 0.58),
+      rgb(255 178 56 / 0.3) 30%,
+      rgb(255 150 32 / 0.09) 64%,
+      transparent
+    );
+    transform-origin: 50% 47%;
+  }
+
+  .glow-flare {
+    inset: 26% -75% -10%;
+    opacity: 0;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 204 104 / 0.45),
+      rgb(255 164 48 / 0.2) 40%,
+      rgb(255 138 28 / 0.05) 72%,
+      transparent
+    );
+  }
+</style>
+
+<script>
+  import './lamp-light';
+</script>

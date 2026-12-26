@@ -1,0 +1,221 @@
+---
+// لوحة أدوات الآية: ثابتة أسفل الشاشة، فلا يتغير ترتيب أسطر المصحف.
+---
+
+<div id="ayah-panel" class="panel" data-panel role="dialog" aria-labelledby="ayah-panel-title">
+  <div class="bar">
+    <h2 id="ayah-panel-title" class="title" data-panel-title></h2>
+    <p class="status" role="status" data-status></p>
+    <button type="button" class="close" data-close aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+    </button>
+  </div>
+
+  <div class="error" data-audio-error hidden>
+    <p role="alert">تعذر تشغيل الصوت.</p>
+    <button type="button" class="retry" data-audio-retry>حاول مرة أخرى</button>
+  </div>
+
+  <section class="tafsir" id="ayah-tafsir" data-tafsir aria-label="التفسير الميسر" tabindex="0" hidden>
+    <h3 class="source">التفسير الميسر</h3>
+    <p class="tafsir-text" data-tafsir-text aria-live="polite"></p>
+    <div class="error" data-tafsir-error hidden>
+      <p role="alert">تعذر تحميل التفسير.</p>
+      <button type="button" class="retry" data-tafsir-retry>حاول مرة أخرى</button>
+    </div>
+  </section>
+
+  <div class="tools">
+    <button type="button" data-tool="listen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5v13l11-6.5z" /><path class="stop" d="M7 7h10v10H7z" /></svg>
+      <span data-label>استماع</span>
+    </button>
+    <button type="button" data-tool="tafsir" aria-expanded="false" aria-controls="ayah-tafsir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13" /></svg>
+      <span data-label>تفسير</span>
+    </button>
+    <button type="button" data-tool="bookmark" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ribbon" d="M7 4h10v16l-5-4-5 4z" /></svg>
+      <span data-label>علامة</span>
+    </button>
+    <button type="button" data-tool="copy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v11H9zM15 9V4H5v11h4" /></svg>
+      <span data-label>نسخ</span>
+    </button>
+    <button type="button" data-tool="share">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M7 11H5v9h14v-9h-2" /></svg>
+      <span data-label>مشاركة</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+  .panel {
+    position: fixed;
+    z-index: 25;
+    inset-inline: 0;
+    /* فوق المشغّل الثابت لو كان ظاهرًا */
+    bottom: var(--player-h, 0px);
+    display: flex;
+    flex-direction: column;
+    max-width: 40rem;
+    max-height: min(62dvh, 100dvh - var(--player-h, 0px) - 0.5rem);
+    margin-inline: auto;
+    padding: 0.25rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--color-night);
+    color: var(--color-ivory);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 32px rgb(7 26 48 / 0.22);
+    --focus-color: var(--color-lamp);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: transform 220ms ease-out, opacity 220ms ease-out, visibility 0s 220ms;
+  }
+  .panel[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: transform 220ms ease-out, opacity 220ms ease-out;
+  }
+  @media (min-width: 48rem) {
+    .panel {
+      bottom: max(16px, var(--player-h, 0px) + 8px);
+      border-radius: 16px;
+    }
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline-start: 0.5rem;
+  }
+  .title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-lamp);
+  }
+  .status {
+    font-size: 0.875rem;
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-start: auto;
+    cursor: pointer;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tools {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid rgb(246 235 218 / 0.14);
+    padding-top: 0.25rem;
+  }
+  .tools button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.125rem;
+    min-height: 56px;
+    min-width: 44px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .tools button:hover,
+  .close:hover {
+    background: var(--color-night-raised);
+    border-radius: 8px;
+  }
+  .tools button[aria-expanded='true'],
+  .tools button[aria-pressed='true'] {
+    color: var(--color-lamp);
+  }
+  .tools button[aria-expanded='true'] {
+    background: var(--color-night-raised);
+  }
+  .tools button[aria-pressed='true'] .ribbon {
+    fill: currentColor;
+  }
+  .stop,
+  [data-playing] .play {
+    display: none;
+  }
+  [data-playing] .stop {
+    display: inline;
+  }
+  [data-playing] {
+    color: var(--color-lamp);
+  }
+
+  .tafsir {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem 0.5rem 0.75rem;
+    border-top: 1px solid rgb(246 235 218 / 0.14);
+    animation: rise 220ms ease-out;
+  }
+  .source {
+    font-size: 0.8125rem;
+    color: var(--color-mist);
+  }
+  .tafsir-text {
+    margin-top: 0.25rem;
+    line-height: 2;
+  }
+  .error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0.25rem 0.5rem;
+    border-top: 1px solid rgb(246 235 218 / 0.14);
+  }
+  .tafsir .error {
+    padding-inline: 0;
+    border-top: 0;
+  }
+  .retry {
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--color-lamp);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel[data-open] {
+      transition: none;
+    }
+    .tafsir {
+      animation: none;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+</style>

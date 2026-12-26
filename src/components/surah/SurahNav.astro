@@ -1,0 +1,103 @@
+---
+// أسفل السورة: السابقة على اليمين والتالية على اليسار، ثم كل السور.
+import { surahs } from '@/lib/content';
+
+interface Props {
+  surah: number;
+}
+
+const { surah } = Astro.props;
+const links = [
+  { rel: 'prev', label: 'السورة السابقة', target: surahs[surah - 2], arrow: 'M9 5l7 7-7 7' },
+  { rel: 'next', label: 'السورة التالية', target: surahs[surah], arrow: 'M15 5l-7 7 7 7' },
+];
+---
+
+<nav aria-label="القرآن الكريم">
+  {links.map(({ rel, label, target, arrow }) =>
+    target && (
+      <a class={`step ${rel}`} href={`/quran/${target.n}`} rel={rel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={arrow} /></svg>
+        <span class="label">{label}</span>
+        <span class="name font-quran">{target.name}</span>
+      </a>
+    ),
+  )}
+  <a class="all" href="/quran">كل السور</a>
+</nav>
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    max-width: 44rem;
+    margin: 2.5rem auto 0;
+    padding-inline: 20px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    column-gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid rgb(122 83 22 / 0.35);
+    border-radius: 12px;
+  }
+  .prev {
+    grid-column: 1;
+  }
+  .next {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    text-align: end;
+  }
+  .label {
+    font-size: 0.8125rem;
+    color: var(--color-bronze);
+  }
+  .name {
+    font-size: 1.25rem;
+    line-height: 2;
+  }
+  svg {
+    grid-row: 1 / span 2;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--color-bronze);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .prev svg {
+    grid-column: 1;
+  }
+  .prev :is(.label, .name) {
+    grid-column: 2;
+  }
+  .next svg {
+    grid-column: 2;
+  }
+  .next :is(.label, .name) {
+    grid-column: 1;
+  }
+  .all {
+    grid-column: 1 / -1;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 1rem;
+    font-weight: 600;
+    color: var(--color-bronze);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  @media (hover: hover) {
+    .step:hover {
+      background-color: rgb(122 83 22 / 0.07);
+    }
+  }
+</style>

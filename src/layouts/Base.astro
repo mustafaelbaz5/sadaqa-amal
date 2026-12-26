@@ -1,0 +1,181 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import SitePlayer from '@/components/player/SitePlayer.astro';
+import { QURAN_FONT_URL } from '@/lib/quran-font';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** الصفحة تعرض آيات: يُحمَّل خط المصحف مبكرًا. */
+  quran?: boolean;
+  tone?: 'night' | 'ivory';
+  /** شريط التنقل شفاف فوق أول سكشن. */
+  overlayHeader?: boolean;
+  /** خارج فهارس البحث، وبلا عنوان ثابت (صفحة 404). */
+  noindex?: boolean;
+}
+
+const {
+  title = 'صدقة جارية — الدكتورة أمل العوضي الديب',
+  description = 'صدقة جارية على روح الدكتورة أمل: قرآن وأذكار وأدعية. شاركنا الدعاء لها.',
+  quran = false,
+  tone = 'night',
+  overlayHeader = false,
+  noindex = false,
+} = Astro.props;
+
+// معاينة الرابط. العناوين المطلقة لا تُكتب إلا ودومين الموقع معروف (SITE_URL)
+const SITE_NAME = 'صدقة جارية — الدكتورة أمل العوضي الديب';
+const url = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : null;
+const image = Astro.site && new URL('/og.jpg', Astro.site).href;
+const IMAGE_ALT = 'الدكتورة أمل العوضي الديب';
+
+// المحتوى يذوب مع إزاحة 12px (docs/09): يخرج 120ms ويدخل 260ms. keyframes في global.css.
+// التقدم في RTL يأتي من اليسار، والرجوع يعكسه. الرأس له اسم مستقل فلا يتحرك معه.
+const leave = (name: string) => ({ name, duration: '120ms', easing: 'ease-out', fillMode: 'both' });
+const enter = (name: string) => ({
+  name,
+  duration: '260ms',
+  delay: '90ms',
+  easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  fillMode: 'both',
+});
+const page = {
+  forwards: { old: leave('page-out-right'), new: enter('page-in-left') },
+  backwards: { old: leave('page-out-left'), new: enter('page-in-right') },
+};
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl" transition:animate={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {url && (
+      <>
+        <link rel="canonical" href={url} />
+        <meta property="og:url" content={url} />
+      </>
+    )}
+    {image && (
+      <>
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={IMAGE_ALT} />
+        <meta name="twitter:image" content={image} />
+      </>
+    )}
+    <meta name="theme-color" content={tone === 'night' ? '#071A30' : '#F6EBDA'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {quran && (
+      <>
+        <link rel="preconnect" href={new URL(QURAN_FONT_URL).origin} crossorigin />
+        <link rel="preload" href={QURAN_FONT_URL} as="font" type="font/woff2" crossorigin />
+      </>
+    )}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // «إيقاف الحركة» يسري من أول رسم
+      try {
+        if (localStorage.getItem('sa:still') !== null) document.documentElement.setAttribute('data-still', '');
+      } catch (error) {}
+      // returned: قد يعود المتصفح إلى موضع تمرير محفوظ (draw-later)
+      var visit = performance.getEntriesByType('navigation')[0];
+      if (visit && visit.type !== 'navigate') document.documentElement.classList.add('returned');
+      // التنقل يستبدل خصائص <html>، فننقلها للصفحة الجديدة
+      document.addEventListener('astro:before-swap', function (event) {
+        var next = event.newDocument.documentElement;
+        next.classList.add('js', 'returned');
+        if (document.documentElement.classList.contains('quran-font-ready')) next.classList.add('quran-font-ready');
+        next.toggleAttribute('data-still', document.documentElement.hasAttribute('data-still'));
+      });
+    </script>
+    <ClientRouter />
+  </head>
+  <body class:list={['flex min-h-dvh flex-col', tone === 'night' ? 'bg-night text-ivory' : 'surface-ivory']}>
+    <a href="#main" class="skip-link">انتقل إلى المحتوى</a>
+    <Header tone={tone} overlay={overlayHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer tone={tone} />
+    <SitePlayer />
+
+    <div class="font-notice" data-font-notice data-state="none" role="status">
+      <p class="when-loading">جارٍ تحميل خط المصحف</p>
+      <p class="when-failed">تعذر تحميل خط المصحف.</p>
+      <button type="button" class="when-failed retry" data-font-retry>حاول مرة أخرى</button>
+    </div>
+  </body>
+</html>
+
+<script>
+  import '@/lib/early-press';
+  import { initQuranFontGate } from '@/lib/quran-font';
+  initQuranFontGate();
+</script>
+
+<style>
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 20px;
+    top: -10rem;
+    z-index: 40;
+    padding: 0.5rem 1rem;
+    background: var(--color-lamp);
+    color: var(--color-night);
+    border-radius: 4px;
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+
+  .font-notice {
+    position: fixed;
+    inset-inline: 20px;
+    bottom: 20px;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.5rem 1rem;
+    background: var(--color-night-raised);
+    color: var(--color-ivory);
+    border: 1px solid rgb(227 184 108 / 0.4);
+    border-radius: 4px;
+  }
+  .font-notice[data-state='none'] {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .font-notice:not([data-state='loading']) .when-loading,
+  .font-notice:not([data-state='failed']) .when-failed {
+    display: none;
+  }
+  .retry {
+    min-height: 44px;
+    color: var(--color-lamp);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+</style>

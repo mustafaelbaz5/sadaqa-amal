@@ -1,0 +1,2 @@
+# البصمات في scripts/content.lock.json تعتمد على البايتات كما هي
+content/** -text
