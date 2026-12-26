@@ -1,0 +1,40 @@
+---
+// سؤال قبل حذف لا رجوع فيه. السلوك في src/lib/confirm-dialog.ts.
+import Action from '@/components/Action.astro';
+
+interface Props {
+  question: string;
+  confirm: string;
+}
+
+const { question, confirm } = Astro.props;
+---
+
+<dialog aria-labelledby="confirm-question">
+  <p id="confirm-question">{question}</p>
+  <div>
+    <Action tone="ivory" autofocus>إلغاء</Action>
+    <Action variant="primary" data-confirm>{confirm}</Action>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    margin: auto;
+    max-width: min(22rem, calc(100% - 40px));
+    padding: 1.5rem;
+    background: #fdf7ec;
+    color: var(--color-night);
+    border: 1px solid rgb(122 83 22 / 0.55);
+    border-radius: 8px;
+  }
+  dialog::backdrop {
+    background: rgb(7 26 48 / 0.7);
+  }
+  div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+</style>

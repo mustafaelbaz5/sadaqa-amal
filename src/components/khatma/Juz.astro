@@ -1,0 +1,97 @@
+---
+// جزء واحد: محراب يضيء عند تعليمه، وتحته رابط أول آية فيه.
+interface Props {
+  n: number;
+  href: string;
+}
+
+const { n, href } = Astro.props;
+const ARCH = 'M2 75V37C2 21 18 18 26 11C28 9 29.500 6 30 2C30.500 6 32 9 34 11C42 18 58 21 58 37V75Z';
+---
+
+<li>
+  <button type="button" data-juz={n} aria-pressed="false" aria-label={`الجزء ${n}`} disabled>
+    <svg class="dark" viewBox="0 0 60 76" aria-hidden="true" focusable="false"><path d={ARCH} /></svg>
+    <svg class="lit" viewBox="0 0 60 76" aria-hidden="true" focusable="false"><path d={ARCH} fill="url(#juz-light)" /></svg>
+    <span aria-hidden="true">{n}</span>
+  </button>
+  <a href={href} aria-label={`قراءة الجزء ${n}`}>قراءة</a>
+</li>
+
+<style>
+  li {
+    display: grid;
+    min-width: 0;
+  }
+  button {
+    position: relative;
+    aspect-ratio: 60 / 76;
+    width: 100%;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .dark path {
+    fill: var(--color-night-raised);
+    stroke: rgb(227 184 108 / 0.45);
+    stroke-width: 1.25;
+  }
+  .lit {
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+  }
+  /* هالة المصباح حول المحراب المضاء */
+  button::before {
+    content: '';
+    position: absolute;
+    inset: -30% -35%;
+    background: radial-gradient(closest-side, rgb(255 178 56 / 0.45), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease-out;
+  }
+  span {
+    position: relative;
+    display: block;
+    padding-top: 30%;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  button[aria-pressed='true'] :is(.lit),
+  button[aria-pressed='true']::before {
+    opacity: 1;
+  }
+  button[aria-pressed='true'] span {
+    color: var(--color-night);
+    font-weight: 700;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  /* العتبة: خط واحد يصل المحاريب في رواق */
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-inline: calc(var(--arcade-gap) / -2);
+    border-top: 1px solid rgb(227 184 108 / 0.35);
+    color: var(--color-mist);
+    font-size: 0.875rem;
+    text-underline-offset: 0.4em;
+  }
+  a:hover {
+    color: var(--color-ivory);
+    text-decoration: underline;
+  }
+</style>

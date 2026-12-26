@@ -1,0 +1,116 @@
+---
+import Action from '@/components/Action.astro';
+import ArchHead from '@/components/duas/ArchHead.astro';
+import ConfirmDialog from '@/components/khatma/ConfirmDialog.astro';
+import WirdItem from '@/components/wird/WirdItem.astro';
+import { WIRD_ITEMS } from '@/lib/wird';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="وردي اليومي — صدقة جارية" tone="ivory">
+  <wird-list>
+    <div class="page-container wird">
+      <div class="head">
+        <ArchHead title="وردي اليومي" />
+      </div>
+
+      <div class="status">
+        <p class="count">تم <span data-count>0</span> من {WIRD_ITEMS.length}</p>
+        <p class="renews">يتجدد كل يوم.</p>
+      </div>
+
+      <ul>
+        {WIRD_ITEMS.map((item) => <WirdItem {...item} />)}
+      </ul>
+
+      <p class="finished">اكتمل ورد اليوم</p>
+
+      <div class="end">
+        <Action tone="ivory" data-clear>مسح تقدمي</Action>
+        <p role="status" data-cleared></p>
+      </div>
+      <p class="sr-only" role="status" data-announce></p>
+    </div>
+    <ConfirmDialog question="مسح تقدمي؟ ستُحذف العلامات والعدادات من هذا المتصفح." confirm="مسح" />
+  </wird-list>
+</Base>
+
+<script>
+  import '@/components/wird/wird-list';
+</script>
+
+<style>
+  wird-list {
+    display: block;
+  }
+  .wird {
+    max-width: 36rem;
+    padding-block: 1.5rem 3rem;
+  }
+  /* ضوء هادئ خلف العقد يزيد مع الإنجاز */
+  .head {
+    position: relative;
+    isolation: isolate;
+  }
+  .head::before {
+    content: '';
+    position: absolute;
+    inset: -1.5rem 10% -2rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(227 184 108 / 0.65), transparent);
+    opacity: var(--lit, 0);
+    pointer-events: none;
+    transition: opacity 250ms ease-out;
+  }
+  wird-list[data-just] .head::before {
+    animation: bloom 900ms ease-out;
+  }
+  @keyframes bloom {
+    35% {
+      transform: scale(1.35);
+    }
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-block: 1.75rem 0.5rem;
+  }
+  .count {
+    font-size: 1.375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .renews {
+    color: var(--color-bronze);
+    font-size: 0.9375rem;
+  }
+  ul {
+    border-top: 1px solid rgb(122 83 22 / 0.25);
+  }
+  .finished {
+    display: none;
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+  wird-list[data-finished] .finished {
+    display: block;
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin-top: 2.5rem;
+  }
+  :global(html:not(.js)) :is(.count, .renews, .end) {
+    display: none;
+  }
+</style>
