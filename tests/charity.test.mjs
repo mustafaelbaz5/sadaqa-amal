@@ -1,7 +1,6 @@
 // أبواب الخير: نص الحديث من content حرفيًا، روابط الجهات، العمل بلا JS، وتوقف الحركة.
-// ومعها: الذكريات مخفية تمامًا ما دامت صورها أقل من اثنتين.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { browser, close, ok, open, origin, wait } from './lib.mjs';
+import { readFileSync } from 'node:fs';
+import { browser, close, ok, open, wait } from './lib.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../content/${path}`, import.meta.url), 'utf8'));
 const { text, source } = read('fixed-texts.json').charity_hadith;
@@ -75,18 +74,6 @@ const loops = (page) =>
   const page = await open(390, { url: '/charity', reduce: true });
   await wait(400);
   ok('reduced motion: nothing loops', !(await loops(page)).length);
-  await close(page);
-}
-
-const folder = new URL('../assets/photos/memories/', import.meta.url);
-const photos = existsSync(folder) ? readdirSync(folder).filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name)).length : 0;
-const shown = photos >= 2;
-const { status } = await fetch(`${origin}/memories`);
-ok(`${photos} photos: /memories ${shown ? 'exists' : 'is 404'}`, status === (shown ? 200 : 404), status);
-for (const url of ['/', '/charity', '/tasbeeh', '/quran/67']) {
-  const page = await open(390, { url });
-  const links = await page.evaluate(() => [...document.querySelectorAll('a[href^="/memories"]')].length);
-  ok(`${photos} photos: ${url} ${shown ? 'links to' : 'has no link to'} memories`, shown ? links > 0 : links === 0, links);
   await close(page);
 }
 await browser.close();
