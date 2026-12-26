@@ -38,14 +38,18 @@ class SurahReader extends HTMLElement {
       },
       { signal },
     );
+    // على الموبايل يتغير ارتفاع الشاشة مع شريط المتصفح أثناء التمرير: لا نعيد القارئ للآية إلا بتغيّر العرض
+    let width = window.innerWidth;
     window.addEventListener(
       'resize',
       () => {
-        this.#textSize.alignLines();
+        if (window.innerWidth === width) return;
+        width = window.innerWidth;
         this.#panel.reveal();
       },
       { signal },
     );
+    this.#textSize.watchWidth(signal);
 
     trackReading(this.#surah, this.#ayahs, signal);
     followAyahLink(this.#ayahs, (ayah) => this.#highlight(ayah), signal);

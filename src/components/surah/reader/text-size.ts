@@ -24,6 +24,7 @@ export class TextSize {
     } catch {
       // التخزين مقفول: الحجم الافتراضي
     }
+    // المحاذاة أول مرة يقوم بها watchWidth
     this.#apply(stored || SIZE_DEFAULT);
   }
 
@@ -32,6 +33,7 @@ export class TextSize {
     const anchor = this.#anchor();
     const before = anchor?.getBoundingClientRect().top ?? 0;
     this.#apply(this.#size + delta);
+    this.#alignLines();
     if (anchor && before < window.innerHeight && window.scrollY > 0) {
       window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });
     }
@@ -42,7 +44,14 @@ export class TextSize {
     }
   }
 
-  alignLines() {
+  /** يعيد المحاذاة عند تغيّر العرض. الـobserver يقرأ بعد الـlayout فلا يفرضه عند التحميل. */
+  watchWidth(signal: AbortSignal) {
+    const observer = new ResizeObserver(() => this.#alignLines());
+    observer.observe(this.#host.querySelector('[data-ayahs]')!);
+    signal.addEventListener('abort', () => observer.disconnect());
+  }
+
+  #alignLines() {
     const lines = this.#host.querySelector<HTMLElement>('[data-ayahs]')!;
     lines.toggleAttribute('data-narrow', lines.clientWidth < this.#size * JUSTIFY_MIN_EM);
   }
@@ -52,7 +61,6 @@ export class TextSize {
     for (const element of this.#host.querySelectorAll<HTMLElement>('.mushaf .type-quran')) {
       element.style.setProperty('--quran-size', `${this.#size}px`);
     }
-    this.alignLines();
     const buttons = Array.from(this.#host.querySelectorAll<HTMLButtonElement>('[data-size-step]'));
     const focused = buttons.find((b) => b === document.activeElement);
     for (const button of buttons) {
