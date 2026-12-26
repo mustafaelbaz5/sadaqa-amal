@@ -10,7 +10,8 @@
     "check:content": "node scripts/check-content.mjs",
     "check": "node scripts/astro.mjs check",
     "build": "npm run check:content && npm run check && node scripts/astro.mjs build",
-    "preview": "node scripts/astro.mjs preview"
+    "preview": "node scripts/astro.mjs preview",
+    "test": "node tests/run.mjs"
   },
   "dependencies": {
     "@fontsource-variable/readex-pro": "6.0.0",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "22.20.8",
+    "puppeteer-core": "26.3.0",
     "typescript": "6.0.3"
   }
 }
