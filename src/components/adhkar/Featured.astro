@@ -1,0 +1,131 @@
+---
+// الأبواب المميزة: الصباح والمساء عقدان كبيران، والباقي أسطر.
+import { chapters } from '@/lib/adhkar';
+import Emblem from './Emblem.astro';
+
+const featured = chapters.filter((chapter) => chapter.featured);
+const isDaily = (slug: string) => slug === 'morning' || slug === 'evening';
+---
+
+<nav class="featured" aria-label="الأذكار">
+  <ul class="daily">
+    {featured.filter((c) => isDaily(c.slug)).map(({ slug, title }) => (
+      <li>
+        <a href={`/adhkar/${slug}`} class={slug}>
+          <Emblem slug={slug} />
+          <span>{title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <ul class="rest">
+    {featured.filter((c) => !isDaily(c.slug)).map(({ slug, title }) => (
+      <li>
+        <a href={`/adhkar/${slug}`}>
+          <Emblem slug={slug} />
+          <span>{title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .daily {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .daily a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    height: 100%;
+    min-height: 12rem;
+    padding: 3rem 0.5rem 1.25rem;
+    position: relative;
+    isolation: isolate;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1rem + 2vw, 2rem);
+    line-height: 1.5;
+    text-align: center;
+    transition: transform 180ms ease-out;
+  }
+  /* الخلفية على شكل عقد مدبب؛ القناع عليها وحدها حتى يبقى إطار التركيز */
+  .daily a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C0 14 34 15 50 0C66 15 100 14 100 40V100Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C0 14 34 15 50 0C66 15 100 14 100 40V100Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  }
+  .morning {
+    color: var(--color-night);
+  }
+  .morning::before {
+    background: radial-gradient(ellipse 80% 65% at 50% 100%, rgb(227 184 108), rgb(227 184 108 / 0.3));
+  }
+  .evening {
+    color: var(--color-ivory);
+  }
+  .evening::before {
+    background: radial-gradient(ellipse 80% 55% at 50% 0%, #1d3a66, var(--color-night) 90%);
+  }
+  .daily a {
+    --focus-color: var(--color-bronze);
+  }
+  .evening :global(svg) {
+    color: var(--color-lamp);
+  }
+  .morning :global(svg) {
+    color: var(--color-bronze);
+  }
+  .daily :global(svg) {
+    width: 4rem;
+    height: 4rem;
+  }
+  .rest {
+    display: grid;
+    margin-top: 0.75rem;
+  }
+  .rest li {
+    border-bottom: 1px solid rgb(122 83 22 / 0.28);
+  }
+  .rest a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 64px;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+  .rest :global(svg) {
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--color-bronze);
+  }
+  a:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) {
+    .daily a:hover {
+      transform: translateY(-3px);
+    }
+    .rest a:hover span {
+      text-decoration: underline;
+      text-underline-offset: 0.4em;
+    }
+  }
+  @media (min-width: 48rem) {
+    .daily a {
+      min-height: 16rem;
+    }
+    .rest {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 1.5rem;
+    }
+  }
+</style>
