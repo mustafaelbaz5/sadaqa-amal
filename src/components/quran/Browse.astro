@@ -1,0 +1,82 @@
+---
+// تبويبا «السور» و«الأجزاء». بلا JavaScript يظهر القسمان معًا بعنوانيهما.
+import JuzList from './JuzList.astro';
+import SurahList from './SurahList.astro';
+
+const tabs = [
+  { id: 'surahs', title: 'السور' },
+  { id: 'juz', title: 'الأجزاء' },
+];
+---
+
+<quran-tabs data-browse>
+  <div class="tabs" role="tablist" aria-label="القرآن الكريم">
+    {tabs.map(({ id, title }, i) => (
+      <button type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        {title}
+      </button>
+    ))}
+  </div>
+
+  {tabs.map(({ id, title }) => (
+    <section id={`panel-${id}`} data-tab-panel aria-labelledby={`title-${id}`}>
+      <h2 id={`title-${id}`}>{title}</h2>
+      {id === 'surahs' ? <SurahList /> : <JuzList />}
+    </section>
+  ))}
+</quran-tabs>
+
+<script>
+  import './tabs';
+</script>
+
+<style>
+  quran-tabs {
+    display: block;
+  }
+  quran-tabs[hidden] {
+    display: none;
+  }
+  .tabs {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    max-width: 24rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid rgb(122 83 22 / 0.28);
+  }
+  :global(html.js) .tabs {
+    display: grid;
+  }
+  [role='tab'] {
+    min-height: 48px;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    font-size: 1.125rem;
+    color: var(--color-bronze);
+    cursor: pointer;
+  }
+  [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--color-bronze);
+    color: var(--color-night);
+    font-weight: 600;
+  }
+  h2 {
+    margin-block: 1.5rem 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  /* مع التبويبات يكفي اسم التبويب، ويبقى العنوان لقارئ الشاشة */
+  :global(html.js) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* قبل تعريف العنصر: لا يظهر قسم الأجزاء ثم يختفي */
+  :global(html.js) quran-tabs:not(:defined) #panel-juz,
+  [data-tab-panel][hidden] {
+    display: none;
+  }
+</style>

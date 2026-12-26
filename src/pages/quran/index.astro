@@ -1,0 +1,28 @@
+---
+import Browse from '@/components/quran/Browse.astro';
+import Resume from '@/components/quran/Resume.astro';
+import Search from '@/components/quran/Search.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="القرآن الكريم — صدقة جارية" tone="ivory" quran>
+  <div class="page-container index">
+    <h1 class="type-title">القرآن الكريم</h1>
+    <Resume />
+    <Search />
+    <Browse />
+  </div>
+</Base>
+
+<style>
+  .index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+    padding-block: 0.5rem 4rem;
+  }
+  h1 {
+    line-height: 1.6;
+  }
+</style>
