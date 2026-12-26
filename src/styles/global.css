@@ -84,15 +84,170 @@ html.js:not(.quran-font-ready) .font-quran {
   visibility: hidden;
 }
 
-/* الحركة الدائمة تتوقف خارج الشاشة وبطلب الزائر (src/lib/ambient.ts) */
+/* الحركة الدائمة تتوقف خارج الشاشة وبطلب الزائر (src/lib/ambient.ts).
+   حركة التمرير (data-rise وdata-depth) يقودها التمرير نفسه فلا تُوقَف مؤقتًا */
 [data-ambient]:not([data-visible]),
 [data-ambient]:not([data-visible]) *,
 html[data-still] [data-ambient],
 html[data-still] [data-ambient] * {
-  &,
+  &:not([data-rise], [data-depth]),
   &::before,
   &::after {
     animation-play-state: paused !important;
+  }
+}
+
+/* ---- حركة التمرير (D-24): أداة واحدة، data-rise="النوع". transform وopacity فقط.
+   لا تُوضع على نص قرآني أو دعاء أو حديث ولا على عنصر يحتويه.
+   تكتمل وأعلى العنصر في الثلث الأسفل من الشاشة. بلا دعم المتصفح يظهر كل شيء في مكانه ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-still]) [data-rise]:not(:focus-within) {
+      /* longhands: المصغّر يطوي timeline داخل shorthand فيرفضه المتصفح. 1ms يلزم Firefox */
+      animation-name: rise;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 28svh;
+    }
+    html:not([data-still]) [data-rise="card"]:not(:focus-within) {
+      animation-name: rise-card;
+    }
+    /* right وleft وrow أقل من هامش الصفحة (20px) فلا يخرج شيء من الشاشة */
+    html:not([data-still]) [data-rise="right"]:not(:focus-within) {
+      animation-name: rise-right;
+    }
+    html:not([data-still]) [data-rise="left"]:not(:focus-within),
+    html:not([data-still]) [data-rise="row"]:not(:focus-within) {
+      animation-name: rise-left;
+    }
+    html:not([data-still]) li[data-rise="row"]:nth-child(even):not(:focus-within) {
+      animation-range: cover 5svh cover 31svh;
+    }
+    /* بلا شفافية: لنص قد يكون في أول شاشة */
+    html:not([data-still]) [data-rise="lift"]:not(:focus-within) {
+      animation-name: rise-lift;
+    }
+    html:not([data-still]) [data-rise="spread"] {
+      animation-name: rise-spread;
+    }
+    html:not([data-still]) [data-rise="crown"] {
+      transform-origin: 50% 100%;
+      animation-name: rise-crown;
+    }
+    html:not([data-still]) [data-rise="turn"] {
+      animation-name: rise-turn;
+    }
+    html:not([data-still]) [data-rise="place"]:not(:focus-within) {
+      animation-name: rise-place;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes rise-card {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+}
+@keyframes rise-right {
+  from {
+    opacity: 0;
+    transform: translate(18px, 24px);
+  }
+}
+@keyframes rise-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes rise-lift {
+  from {
+    transform: translateY(20px);
+  }
+}
+@keyframes rise-spread {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise-crown {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes rise-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-135deg) scale(0.5);
+  }
+}
+@keyframes rise-place {
+  from {
+    opacity: 0;
+    transform: translateY(32px) rotate(-3deg) scale(0.94);
+  }
+}
+
+/* ---- التنقل بين الصفحات: الرأس في مكانه ويتبدل بلا ومضة، وعلامة الصفحة الحالية تنزلق ---- */
+.site-header {
+  view-transition-name: site-header;
+}
+/* الرأس يُرسم في موضعه الجديد مباشرة ولا يطير من موضع التمرير القديم */
+::view-transition-group(site-header) {
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation-duration: 200ms;
+}
+::view-transition-group(nav-mark) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+html[data-still]::view-transition-group(*),
+html[data-still]::view-transition-old(*),
+html[data-still]::view-transition-new(*) {
+  animation: none !important;
+}
+
+@keyframes page-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes page-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes page-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes page-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+/* الروابط الداخلية تتمرر بسلاسة. focus-within: بعد تفاعل الزائر فقط */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]):focus-within {
+    scroll-behavior: smooth;
   }
 }
 

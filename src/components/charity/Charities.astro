@@ -9,14 +9,14 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 ---
 
 <section class="charities" aria-labelledby="charities-title">
-  <h2 id="charities-title">جهات للصدقة</h2>
+  <h2 id="charities-title" data-rise="lift">جهات للصدقة</h2>
   <p class="note">روابط لمواقع الجهات نفسها، والتبرع يتم عليها مباشرة.</p>
   {groups.map(({ title, items }) => (
     <Fragment>
-    <h3>{title}</h3>
+    <h3 data-rise="lift">{title}</h3>
     <ul>
       {items.map(({ name, url }) => (
-        <li>
+        <li data-rise="lift">
           <a href={url} target="_blank" rel="noopener noreferrer">
             <span class="name">{name}</span>
             <bdi class="domain" dir="ltr">{domain(url)}</bdi>

@@ -20,12 +20,12 @@ const qr = Astro.site && qrCode(Astro.site.href);
 <home-share>
   <section class="page-container share" aria-labelledby="share-title">
     <div class="layout">
-      <div class="head">
+      <div class="head" data-rise>
         <h2 id="share-title">شارك الموقع</h2>
         <p>أرسله لمن يحب أن يقرأ أو يدعو لها.</p>
       </div>
 
-      <div class="preview" data-preview data-ambient>
+      <div class="preview" data-preview data-ambient data-rise="place">
         <span class="glow" aria-hidden="true"></span>
         <div class="card">
           <canvas
@@ -164,7 +164,9 @@ const qr = Astro.site && qrCode(Astro.site.href);
     border: 1px solid rgb(122 83 22 / 0.55);
     border-radius: 4px;
     text-decoration: none;
-    transition: background-color 150ms;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms;
   }
   .actions :global(.action:not(:disabled):hover) {
     background: rgb(122 83 22 / 0.1);

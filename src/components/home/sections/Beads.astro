@@ -4,7 +4,7 @@ import { angleOf, COUNT, FIRST_GAP, pointAt } from './beads';
 const beads = Array.from({ length: COUNT }, (_, i) => pointAt(angleOf(i, FIRST_GAP)));
 ---
 
-<bead-card data-ambient>
+<bead-card data-ambient data-rise="left">
   <a href="/tasbeeh">
     <span class="string" aria-hidden="true">
       <svg viewBox="0 0 160 200" focusable="false">

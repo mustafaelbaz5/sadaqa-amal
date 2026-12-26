@@ -14,7 +14,7 @@ const confirmable = [
 
 <home-dua>
   <section id="dua" class="dua" tabindex="-1" aria-labelledby="dua-title" data-ambient>
-    <svg class="crown" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <svg class="crown" data-rise="crown" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path class="fill" d="M0 10V9C22 9 40 6 50 0C60 6 78 9 100 9V10Z" />
       <path class="edge" d="M0 9C22 9 40 6 50 0C60 6 78 9 100 9" />
     </svg>
@@ -161,7 +161,9 @@ const confirmable = [
     border-radius: 4px;
     text-decoration: none;
     font-weight: 600;
-    transition: background-color 150ms;
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms;
   }
   /* 320px: الأزرار الثلاثة في صف واحد */
   @media (max-width: 22.5rem) {
